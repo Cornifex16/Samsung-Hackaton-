@@ -61,7 +61,7 @@ const STEPS = [
   {
     number: '01',
     title: 'Cada lado cuenta lo suyo',
-    body: 'El talento registra sus habilidades, intereses y evidencia (con o sin título). La PYME describe su necesidad, condiciones y sello.',
+    body: 'El talento puede empezar sin habilidades ni logros declarados. La PYME describe su necesidad, condiciones y apertura a principiantes.',
   },
   {
     number: '02',
@@ -71,7 +71,7 @@ const STEPS = [
   {
     number: '03',
     title: 'La conversación es directa',
-    body: 'Ambos ven sus mejores matches y se escriben directo por WhatsApp o correo. Sin postulaciones ni esperas: el contacto queda visible en los dos lados.',
+    body: 'Ambos pueden abrir WhatsApp o correo con un mensaje preparado. El envío ocurre en la aplicación externa; aquí se conserva solo el intento local.',
   },
 ];
 
@@ -93,10 +93,10 @@ const PORTALS: {
     key: 'talent',
     eyebrow: 'PARA JÓVENES',
     title: 'Busco mi primera pega',
-    body: 'No necesitas título ni práctica: tus habilidades y lo que ya has hecho son tu carta de presentación. Cuéntalo una vez y deja que los datos hablen por ti.',
+    body: 'Puedes empezar desde cero, sin título, práctica, habilidades ni logros declarados, y descubrir oportunidades abiertas a principiantes.',
     bullets: [
-      'Declara tus habilidades y tu evidencia: proyectos propios, autoaprendizaje, pololos, voluntariados o prácticas.',
-      'Recibe PYMES ordenadas por afinidad real, no por quién tiene más contactos.',
+      'Si quieres, añade habilidades y ejemplos de proyectos, autoaprendizaje, trabajos informales, voluntariado o cuidados.',
+      'Explora todas las PYMES por afinidad actual o filtra las abiertas desde cero.',
       'Define tu renta objetivo con el monto que quieras y habla directo por WhatsApp o correo, sin postulaciones.',
     ],
     cta: 'Explorar como talento',
@@ -111,10 +111,10 @@ const PORTALS: {
     key: 'company',
     eyebrow: 'PARA PYMES',
     title: 'Quiero contratar talento joven',
-    body: 'Describe qué necesitas resolver y cómo es tu equipo. Te mostramos los perfiles que mejor calzan, con evidencia.',
+    body: 'Describe qué necesitas resolver y cómo es tu equipo. Puedes considerar a personas que aún no han añadido evidencia.',
     bullets: [
       'Registra tu necesidad, habilidades requeridas, condiciones y lo que ofrece tu PYME.',
-      'Ve candidatos rankeados con evidencia concreta, sin exigir título ni práctica.',
+      'Ve perfiles ordenados por afinidad actual, incluso si no declaran habilidades o logros.',
       'Ofrece una renta flexible y habla directo con candidatos por WhatsApp o correo, sin filtrar currículums a ciegas.',
     ],
     cta: 'Explorar como PYME',
@@ -177,7 +177,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </AppText>
 
             <AppText style={{ fontFamily: fonts.body, fontSize: isMobile ? 15.5 : 17, lineHeight: isMobile ? 25 : 28, color: colors.inkSoft, maxWidth: 560 }}>
-              No necesitas título ni práctica: PrimerPega cruza lo que sabes hacer con lo que una PYME realmente necesita. Sin cajas negras: ves tu match y por qué se produjo.
+              Puedes empezar desde cero. PrimerPega muestra oportunidades abiertas a principiantes y explica la afinidad actual con cada PYME, sin convertirla en una medida de potencial.
             </AppText>
 
             <View style={{ flexDirection: isMobile ? 'column' : 'row', gap: 10, alignItems: isMobile ? 'stretch' : 'center', marginTop: 2 }}>
@@ -374,7 +374,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 <ViabilityItem
                   icon="database"
                   title="Datos sintéticos y documentados"
-                  body="10 PYMES y 12 talentos ficticios inspirados en cursos SIC y PYMES chilenas. El README documenta el modelo y el motor."
+                  body="10 PYMES y 13 talentos ficticios, incluido un perfil desde cero. El README documenta el modelo y el motor."
                 />
                 <ViabilityItem
                   icon="trending-up"

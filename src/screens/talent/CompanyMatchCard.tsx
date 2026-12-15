@@ -5,6 +5,11 @@ import { Feather } from '@expo/vector-icons';
 import { colors, fonts, radii } from '../../theme';
 import { useResponsive } from '../../hooks/useResponsive';
 import { formatCLP, pluralize } from '../../lib/format';
+import { openingInfo } from '../../lib/opening';
+import { buildPreparation } from '../../lib/preparation';
+import { simulateSkill } from '../../lib/opportunitySimulator';
+import { openExternalLink } from '../../lib/contact';
+import { skillLabel } from '../../data/catalog';
 import type { CompanyMatch, Connection, TalentProfile } from '../../types';
 import {
   AppText,
@@ -38,11 +43,17 @@ export function CompanyMatchCard({
 }: CompanyMatchCardProps) {
   const { isMobile } = useResponsive();
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const [showPreparation, setShowPreparation] = useState(false);
+  const [simulationSkill, setSimulationSkill] = useState<string | null>(null);
   const { company, match } = item;
+  const opening = openingInfo(company);
   const palette = toneColors(match.tone);
   const narrative = match.narrative.talent;
   const noCriticalGaps = narrative.gaps.length === 1 && narrative.gaps[0].startsWith('Sin brechas');
   const extraReasons = narrative.reasons.slice(2);
+  const preparation = showPreparation ? buildPreparation(company, talent) : [];
+  const simulationChoices = company.requiredSkills.filter((id) => !talent.skills.includes(id));
+  const simulation = simulationSkill ? simulateSkill(company, talent, simulationSkill) : null;
 
   const renderActions = () => {
     if (isOwnCompany && !connection) {
@@ -63,8 +74,8 @@ export function CompanyMatchCard({
           <Pill
             label={
               connection.lastContactBy === 'talento'
-                ? `Contactaste por ${connection.channel}`
-                : `Te escribió por ${connection.channel}`
+                ? `Contacto preparado por ${connection.channel}`
+                : `Intento de contacto por ${connection.channel}`
             }
             tone="success"
             icon={connection.channel === 'WhatsApp' ? 'message-circle' : 'mail'}
@@ -105,7 +116,7 @@ export function CompanyMatchCard({
         <View style={{ alignItems: 'center', gap: 3, width: 72 }}>
           <ScoreBadge score={match.score} tone={match.tone} size={isMobile ? 62 : 68} />
           <AppText align="center" style={{ fontFamily: fonts.bold, fontSize: 10.5, lineHeight: 14, color: palette.text }}>
-            {match.label}
+            Afinidad actual · {match.label}
           </AppText>
         </View>
       </View>
@@ -121,6 +132,8 @@ export function CompanyMatchCard({
           <Pill label={formatCLP(company.salary)} icon="dollar-sign" />
           <Pill label={`${company.vacancies} ${pluralize(company.vacancies, 'vacante', 'vacantes')}`} icon="users" />
           <Pill label={company.experience} icon="award" />
+          {opening.acceptsNoExperience ? <Pill label="Abierta desde cero" tone="lime" icon="sun" /> : null}
+          {opening.declaresLearning ? <Pill label="Aprendizaje declarado" tone="green" icon="book-open" /> : null}
         </View>
         <AppText style={{ fontFamily: fonts.body, fontSize: 13.5, lineHeight: 21, color: colors.inkSoft }} numberOfLines={expanded ? undefined : 2}>
           {company.needDescription}
@@ -173,7 +186,11 @@ export function CompanyMatchCard({
           <AppText style={{ fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: colors.green }}>
             Cubres todas las habilidades clave que pide esta vacante.
           </AppText>
-        ) : null}
+        ) : (
+          <AppText style={{ fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: colors.muted }}>
+            Requisitos por definir. La afinidad de habilidades usa un valor neutral; no demuestra competencias.
+          </AppText>
+        )}
       </View>
 
       {/* Acciones */}
@@ -191,7 +208,38 @@ export function CompanyMatchCard({
           ) : null}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8 }}>{renderActions()}</View>
+        <TextLink label={showPreparation ? 'Cerrar preparación' : 'Cómo prepararme para esta oportunidad'} icon={showPreparation ? 'chevron-up' : 'book-open'} onPress={() => setShowPreparation((value) => !value)} />
       </View>
+
+      {showPreparation ? (
+        <View style={{ gap: 12, padding: 14, borderRadius: radii.md, backgroundColor: colors.limeSoft }}>
+          <AppText variant="h4">Tu preparación opcional</AppText>
+          <AppText variant="small" color={colors.inkSoft}>Puedes hablar con la PYME ahora, sin completar estos pasos. Los tiempos son orientativos.</AppText>
+          {preparation.map((action, index) => (
+            <View key={action.id} style={{ gap: 4, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface }}>
+              <AppText variant="smallStrong">{index + 1}. {action.title} · {action.estimatedMinutes} min</AppText>
+              <AppText variant="small" color={colors.inkSoft}>{action.reason}</AppText>
+              <AppText variant="small" color={colors.inkSoft}>Para llevar: {action.deliverable}</AppText>
+            </View>
+          ))}
+          {preparation.some((action) => action.kind === 'practice') ? (
+            <TextLink label="Explorar cursos de SENCE (sitio externo)" icon="external-link" onPress={() => void openExternalLink('https://sence.gob.cl/personas/cursos-en-linea')} />
+          ) : null}
+          {talent.skills.length > 0 || talent.achievements.length > 0 ? (
+            <TextLink label="Conocer la certificación de ChileValora (sitio externo)" icon="external-link" onPress={() => void openExternalLink('https://www.chilevalora.cl/centro-de-ayuda')} />
+          ) : null}
+          <AppText variant="small" color={colors.muted}>Los recursos son opcionales. Consulta requisitos, cupos y disponibilidad en el sitio oficial. PrimerPega no está afiliado a estas instituciones ni otorga certificaciones.</AppText>
+          {simulationChoices.length > 0 ? (
+            <View style={{ gap: 8 }}>
+              <AppText variant="tiny">SIMULA UNA HABILIDAD FUTURA</AppText>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                {simulationChoices.map((id) => <Button key={id} label={skillLabel(id)} variant={simulationSkill === id ? 'primary' : 'outline'} size="sm" onPress={() => setSimulationSkill(id)} />)}
+              </View>
+              {simulation ? <AppText variant="smallStrong">Afinidad actual {simulation.current}% → simulada {simulation.simulated}% ({simulation.delta >= 0 ? '+' : ''}{simulation.delta} puntos). Es un cálculo hipotético; tu perfil no cambia.</AppText> : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Análisis completo */}
       {expanded ? (

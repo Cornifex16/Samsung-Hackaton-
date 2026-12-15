@@ -10,6 +10,7 @@ import { ContactModal } from '../../components/ContactModal';
 import { CompanyMatchCard } from './CompanyMatchCard';
 import { OmilCard } from './OmilCard';
 import { rankCompaniesForTalent } from '../../lib/matching';
+import { openToBeginners } from '../../lib/opening';
 import { skillLabel } from '../../data/catalog';
 import { formatCLP, pluralize, timeAgoShort } from '../../lib/format';
 import {
@@ -50,7 +51,7 @@ function connectionMeta(connection: Connection): ConnectionMeta {
   const isWhatsApp = connection.channel === 'WhatsApp';
   const mine = connection.lastContactBy === 'talento';
   return {
-    label: mine ? `Contactaste por ${connection.channel}` : `Te escribió por ${connection.channel}`,
+    label: mine ? `Contacto preparado por ${connection.channel}` : `Intento de contacto por ${connection.channel}`,
     tone: 'success',
     icon: isWhatsApp ? 'message-circle' : 'mail',
     color: colors.success,
@@ -67,12 +68,15 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
     contactCompany,
   } = useApp();
   const [contactItem, setContactItem] = useState<CompanyMatch | null>(null);
+  const [beginnerOnly, setBeginnerOnly] = useState(false);
 
   const companies = useMemo(() => getCompaniesForTalent(companyProfile), [companyProfile]);
   const ranked = useMemo(
     () => (talentProfile ? rankCompaniesForTalent(talentProfile, companies) : []),
     [talentProfile, companies],
   );
+  const beginnerMatches = useMemo(() => openToBeginners(ranked), [ranked]);
+  const visibleMatches = beginnerOnly ? beginnerMatches : ranked;
 
   if (!talentProfile) return null;
 
@@ -129,7 +133,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
         eyebrow="SOY TALENTO · MIS MATCHES"
         icon="target"
         title={`Hola, ${firstName}. Estos son tus matches.`}
-        subtitle="Ordenados por afinidad real con tu perfil. Cada tarjeta te cuenta por qué encajas y puedes hablar directo por WhatsApp o correo, sin postulaciones."
+        subtitle="La afinidad muestra coincidencias actuales, no tu potencial ni la probabilidad de contratación. Explora también las PYMES abiertas a personas sin experiencia."
         right={
           <Button
             label="Editar mi perfil"
@@ -179,14 +183,26 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
 
           <OmilCard commune={profile.comuna} isMobile={isMobile} />
 
+          <Card tone="lime" style={{ padding: 18, gap: 10 }}>
+            <AppText variant="h4">Desde Cero</AppText>
+            <AppText variant="body" color={colors.inkSoft}>
+              {beginnerMatches.length} {pluralize(beginnerMatches.length, 'PYME declara', 'PYMES declaran')} que no exige experiencia previa. Puedes conversar aunque tu afinidad actual sea baja; «Aprendizaje» aparece solo cuando la PYME lo declara.
+            </AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Button label={`Ver abiertas desde cero (${beginnerMatches.length})`} variant={beginnerOnly ? 'primary' : 'outline'} size="sm" onPress={() => setBeginnerOnly(true)} />
+              <Button label={`Ver todas (${ranked.length})`} variant={!beginnerOnly ? 'primary' : 'outline'} size="sm" onPress={() => setBeginnerOnly(false)} />
+            </View>
+            {beginnerOnly && beginnerMatches.length === 0 ? <AppText variant="small">Aún no hay oportunidades que declaren aceptar personas sin experiencia. Puedes revisar todas las PYMES.</AppText> : null}
+          </Card>
+
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 2 }}>
             <AppText variant="tiny">PYMES PARA TI</AppText>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.muted }}>
-              {ranked.length} {pluralize(ranked.length, 'PYME ordenada', 'PYMES ordenadas')} por afinidad
+              {visibleMatches.length} {pluralize(visibleMatches.length, 'PYME ordenada', 'PYMES ordenadas')} por afinidad actual
             </AppText>
           </View>
 
-          {ranked.map((item, index) => (
+          {visibleMatches.map((item, index) => (
             <CompanyMatchCard
               key={item.company.id}
               item={item}
@@ -242,9 +258,9 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               <AppText variant="tiny">EVIDENCIA</AppText>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
                 {profile.achievements.length === 0
-                  ? 'Sin logros por ahora (opcional)'
+                  ? 'Aún no has añadido ejemplos de lo que sabes hacer'
                   : `${profile.achievements.length} ${pluralize(profile.achievements.length, 'logro con evidencia', 'logros con evidencia')}`}
-                {' · '}Intereses: {profile.interests.join(', ')}
+                {' · '}Intereses: {profile.interests.length ? profile.interests.join(', ') : 'por descubrir'}
               </AppText>
             </View>
             <View style={{ gap: 3 }}>
@@ -272,7 +288,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
                   Todavía no tienes conexiones.
                 </AppText>
                 <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.muted }}>
-                  Habla directo con una PYME por WhatsApp o correo con «Hablar directo». Cada mensaje que envíes o recibas quedará registrado acá, sin postulaciones.
+                  Abre WhatsApp o correo desde «Hablar directo». Guardamos el último intento en este dispositivo; confirma el envío en la aplicación externa.
                 </AppText>
               </View>
             ) : (
@@ -295,7 +311,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-              Cuando una PYME te escribe o tú la contactas por WhatsApp o correo, el contacto queda registrado en ambos lados. Sin postulaciones ni esperas: coordinan directo.
+              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PrimerPega y el envío se confirma allí.
             </AppText>
             <Button label="Probar lado PYME" icon="arrow-right" variant="dark" size="sm" onPress={onNavigateCompany} style={{ alignSelf: 'flex-start' }} />
           </Card>
