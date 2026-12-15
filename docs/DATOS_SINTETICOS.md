@@ -20,10 +20,11 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 | `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades, tipos de evidencia y límites para la renta flexible. |
 | `src/data/omiles.ts` | Directorio de derivación a las OMIL de las 12 comunas del catálogo, con enlaces oficiales verificados a páginas de OMIL/empleo municipal y, cuando existen, a sus portales de ofertas laborales (`offersUrl`). Para Talca, sin página municipal activa de OMIL, se enlaza su ficha oficial en la BNE. No contiene datos personales ni perfiles ficticios: es información institucional pública de referencia. |
 
-## 3. Talentos ficticios (12)
+## 3. Talentos ficticios (13)
 
 | Nombre | Comuna | Perfil / interés principal |
 |---|---|---|
+| Alex Rivera | Maipú | Perfil desde cero · sin habilidades, intereses, prioridades ni logros declarados |
 | Camila Rojas | Maipú | Analista de datos junior · Python, SQL, Power BI |
 | Matías Fuentes | Puente Alto | Trainee de datos · Excel, SQL, Python |
 | Fernanda Soto | Ñuñoa | Community manager junior · contenido y redes |
@@ -58,7 +59,7 @@ Cada PYME declara descripción de la necesidad, habilidades requeridas, experien
 
 ## 5. Atajos de demo
 
-- **Talento:** Camila (datos), Fernanda (marketing), Benjamín (operaciones). Al pulsarlos se carga el perfil sintético y se guarda localmente para mostrar el dashboard de inmediato.
+- **Talento:** Alex (desde cero), Camila (datos), Fernanda (contenido) y Benjamín (logística). Al pulsarlos se carga el perfil sintético y se guarda localmente para mostrar el dashboard de inmediato.
 - **PYME:** DataWise (datos), Café Cordillera (marketing), Andina Logística (operaciones).
 
 Los perfiles cargados como ejemplo quedan marcados con la etiqueta «Perfil de ejemplo» o «PYME de ejemplo». Al editarlos se convierten en perfiles locales del dispositivo.
