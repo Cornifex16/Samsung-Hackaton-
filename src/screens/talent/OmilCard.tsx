@@ -16,7 +16,10 @@ interface OmilCardProps {
 export function OmilCard({ commune, isMobile }: OmilCardProps) {
   const omil = getOmilForCommune(commune);
   const website = omil ? omil.website : OMIL_FALLBACK_URL;
-  const actionLabel = omil ? 'Ir a mi OMIL' : 'Ir a la BNE';
+  const actionLabel = omil ? omil.actionLabel ?? 'Ir a mi OMIL' : 'Ir a la BNE';
+  const footerNote = omil
+    ? omil.note ?? `Se abrirá ${omil.websiteLabel}. Revisa dirección, horario y requisitos antes de asistir.`
+    : 'Se abrirá el sitio oficial de la Bolsa Nacional de Empleo (SENCE).';
 
   return (
     <Card
@@ -79,23 +82,36 @@ export function OmilCard({ commune, isMobile }: OmilCardProps) {
         }}
       >
         <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, flex: 1 }}>
-          {omil
-            ? `Se abrirá el sitio oficial de la ${omil.municipality}. Revisa dirección, horario y requisitos antes de asistir.`
-            : 'Se abrirá el sitio oficial de la Bolsa Nacional de Empleo (SENCE).'}
+          {footerNote}
         </AppText>
-        <Button
-          label={actionLabel}
-          icon="external-link"
-          variant="dark"
-          size="sm"
-          onPress={() => void openExternalLink(website)}
-          accessibilityLabel={
-            omil
-              ? `Ir a ${omil.name}, sitio oficial de la ${omil.municipality}`
-              : 'Abrir la Bolsa Nacional de Empleo'
-          }
-          style={isMobile ? { alignSelf: 'flex-start' } : undefined}
-        />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          <Button
+            label={actionLabel}
+            icon="external-link"
+            variant="dark"
+            size="sm"
+            onPress={() => void openExternalLink(website)}
+            accessibilityLabel={
+              omil
+                ? omil.actionLabel
+                  ? `${omil.actionLabel}: ${omil.name}`
+                  : `Ir a ${omil.name}, sitio oficial de la ${omil.municipality}`
+                : 'Abrir la Bolsa Nacional de Empleo'
+            }
+            style={isMobile ? { alignSelf: 'flex-start' } : undefined}
+          />
+          {omil?.offersUrl ? (
+            <Button
+              label="Ver ofertas"
+              icon="briefcase"
+              variant="soft"
+              size="sm"
+              onPress={() => void openExternalLink(omil.offersUrl as string)}
+              accessibilityLabel={`Ver ofertas laborales de ${omil.name}`}
+              style={isMobile ? { alignSelf: 'flex-start' } : undefined}
+            />
+          ) : null}
+        </View>
       </View>
     </Card>
   );

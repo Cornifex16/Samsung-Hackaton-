@@ -18,7 +18,7 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 |---|---|
 | `src/data/synthetic.ts` | 12 talentos sintéticos (`SYNTHETIC_TALENTS`), 10 PYMES sintéticas (`SYNTHETIC_COMPANIES`) y atajos de demo (`TALENT_EXAMPLES`, `COMPANY_EXAMPLES`). |
 | `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades, tipos de evidencia y límites para la renta flexible. |
-| `src/data/omiles.ts` | Directorio de derivación a las OMIL de las 12 comunas del catálogo, con enlaces a sitios municipales oficiales. No contiene datos personales ni perfiles ficticios: es información institucional pública de referencia. |
+| `src/data/omiles.ts` | Directorio de derivación a las OMIL de las 12 comunas del catálogo, con enlaces oficiales verificados a páginas de OMIL/empleo municipal y, cuando existen, a sus portales de ofertas laborales (`offersUrl`). Para Talca, sin página municipal activa de OMIL, se enlaza su ficha oficial en la BNE. No contiene datos personales ni perfiles ficticios: es información institucional pública de referencia. |
 
 ## 3. Talentos ficticios (12)
 
