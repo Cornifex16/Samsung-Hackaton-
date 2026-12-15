@@ -19,13 +19,13 @@ Los cambios de acceso desde cero y los resultados reales de pruebas están en [`
 
 ### Requisitos
 
-- Node.js 20 o superior (probado con Node 26)
+- Node.js 24 LTS (fijado en `package.json` y `.nvmrc` para Vercel)
 - npm 10 o superior
 
 ### Instalación
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Correr en web (recomendado para la demo en vivo)
