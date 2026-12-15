@@ -144,6 +144,31 @@ export function Button({
   );
 }
 
+export interface TextLinkProps {
+  label: string;
+  onPress: () => void;
+  icon?: IconName;
+  iconPosition?: 'left' | 'right';
+  color?: string;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+}
+
+export function TextLink({ label, onPress, icon, iconPosition = 'right', color = colors.green, style, textStyle }: TextLinkProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' }, webCursor, pressed && { opacity: 0.65 }, style]}
+    >
+      {icon && iconPosition === 'left' ? <Feather name={icon} size={14} color={color} /> : null}
+      <AppText style={[{ fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color }, textStyle]}>{label}</AppText>
+      {icon && iconPosition === 'right' ? <Feather name={icon} size={14} color={color} /> : null}
+    </Pressable>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Pill
 // ---------------------------------------------------------------------------
@@ -260,6 +285,72 @@ export function Chip({ label, selected = false, onPress, icon, accent = 'green',
       >
         {label}
       </AppText>
+    </Pressable>
+  );
+}
+
+export interface OptionCardProps {
+  label: string;
+  description?: string;
+  selected?: boolean;
+  onPress?: () => void;
+  accent?: 'lime' | 'coral' | 'green';
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Tarjeta seleccionable con título y descripción, usada para prioridades y sellos de la PYME. */
+export function OptionCard({ label, description, selected = false, onPress, accent = 'green', disabled = false, style }: OptionCardProps) {
+  const accentColor = accent === 'coral' ? colors.coral : colors.green;
+  const accentSoft = accent === 'coral' ? colors.coralTint : colors.greenSoft;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || !onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected, disabled: disabled || !onPress }}
+      style={({ pressed }) => [
+        {
+          flexGrow: 1,
+          flexBasis: '45%',
+          minWidth: 185,
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: 9,
+          paddingVertical: 10,
+          paddingHorizontal: 12,
+          borderRadius: 14,
+          borderWidth: 1.5,
+          borderColor: selected ? accentColor : colors.line,
+          backgroundColor: selected ? accentSoft : colors.surface,
+        },
+        webCursor,
+        pressed && !disabled && { opacity: 0.85 },
+        disabled && { opacity: 0.45 },
+        style,
+      ]}
+    >
+      <View
+        style={{
+          width: 18,
+          height: 18,
+          borderRadius: 9,
+          borderWidth: 1.5,
+          borderColor: selected ? accentColor : colors.lineStrong,
+          backgroundColor: selected ? accentColor : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: 1,
+        }}
+      >
+        {selected ? <Feather name="check" size={11} color={colors.white} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 1 }}>
+        <AppText style={{ fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.ink }}>{label}</AppText>
+        {description ? (
+          <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.muted }}>{description}</AppText>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
