@@ -45,7 +45,7 @@ export function CompanyMatchCard({
   const extraReasons = narrative.reasons.slice(2);
 
   const renderActions = () => {
-    if (isOwnCompany) {
+    if (isOwnCompany && !connection) {
       return <Pill label="Tu publicación local" tone="neutral" icon="edit-3" size="md" />;
     }
     return (
