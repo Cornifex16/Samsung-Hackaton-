@@ -85,6 +85,7 @@ Los contactos directos se guardan en el mismo dispositivo y son visibles desde a
 ### Dashboard de talento
 
 - Banner con el mejor encaje, cuántas PYMES superan 65% de afinidad y la brecha más frecuente.
+- Tarjeta **Tu OMIL en [comuna]** bajo el mejor encaje: identifica la Oficina Municipal de Intermediación Laboral de la comuna del perfil (directorio en `src/data/omiles.ts`) y abre su sitio oficial; si la comuna no tiene ficha, ofrece la Bolsa Nacional de Empleo como alternativa.
 - Tarjetas de PYME con score, etiqueta, condiciones, razones, habilidades coincidentes/faltantes, análisis expandible y logro destacado.
 - Sección **Tus conexiones** con el registro de contactos directos: a quién escribiste o quién te escribió, canal (WhatsApp o correo), mensaje y fecha. Sin estados de postulación.
 - Acciones: **Hablar directo** (abre el modal para elegir WhatsApp o correo y editar el mensaje) y **Volver a escribir**. Si la PYME es la publicación local del mismo dispositivo, se marca como propia y no permite iniciar un contacto nuevo; si ya hay una conversación con ella, sí permite continuar respondiendo.

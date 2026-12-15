@@ -8,6 +8,7 @@ import { getCompaniesForTalent, useApp } from '../../state/AppContext';
 import { PageHeader } from '../../components/PageHeader';
 import { ContactModal } from '../../components/ContactModal';
 import { CompanyMatchCard } from './CompanyMatchCard';
+import { OmilCard } from './OmilCard';
 import { rankCompaniesForTalent } from '../../lib/matching';
 import { skillLabel } from '../../data/catalog';
 import { formatCLP, pluralize, timeAgoShort } from '../../lib/format';
@@ -175,6 +176,8 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               </View>
             </View>
           ) : null}
+
+          <OmilCard commune={profile.comuna} isMobile={isMobile} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 2 }}>
             <AppText variant="tiny">PYMES PARA TI</AppText>
