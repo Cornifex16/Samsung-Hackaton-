@@ -51,7 +51,7 @@ export function Footer({ onNavigate }: { onNavigate: (view: AppView) => void }) 
             <View style={{ flexDirection: 'row', gap: 9, alignItems: 'flex-start' }}>
               <Feather name="shield" size={15} color={colors.lime} style={{ marginTop: 2 }} />
               <AppText variant="small" style={{ color: '#C4D2CB', flex: 1 }}>
-                Perfiles, PYMES y contactos son ficticios. Lo que escribes se guarda solo en este dispositivo: sin cuentas, sin servidores y sin datos personales reales.
+                Los ejemplos son ficticios. Lo que escribes se guarda solo en este dispositivo, sin cuentas ni servidores. Evita ingresar datos sensibles.
               </AppText>
             </View>
             <Pressable

@@ -195,7 +195,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
       if (roleTitle.trim().length < 3) nextErrors.roleTitle = 'Escribe el nombre del puesto o rol (mínimo 3 caracteres).';
       if (!area) nextErrors.area = 'Elige el área principal de la vacante.';
       if (needDescription.trim().length < 25) nextErrors.needDescription = 'Describe la necesidad con al menos 25 caracteres.';
-      if (selectedSkills.length < 2) nextErrors.skills = 'Marca al menos 2 habilidades requeridas.';
+      if (experience !== 'Sin experiencia previa' && selectedSkills.length < 2) nextErrors.skills = 'Marca al menos 2 habilidades requeridas.';
     }
     if (stepIndex === 2) {
       if (!salary || salary < SALARY_BOUNDS.min || salary > SALARY_BOUNDS.max) {
@@ -552,8 +552,8 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
 
                 <Field
                   label="Habilidades requeridas"
-                  hint={`elige entre 2 y ${MAX_REQUIRED_SKILLS} · seleccionadas: ${selectedSkills.length}/${MAX_REQUIRED_SKILLS}`}
-                  required
+                  hint={`${experience === 'Sin experiencia previa' ? 'opcional' : 'elige al menos 2'} · hasta ${MAX_REQUIRED_SKILLS} · seleccionadas: ${selectedSkills.length}/${MAX_REQUIRED_SKILLS}`}
+                  required={experience !== 'Sin experiencia previa'}
                   error={errors.skills}
                 >
                   <View style={{ gap: 14 }}>
@@ -786,7 +786,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
               <SummaryRow
                 label="Habilidades requeridas"
                 value={`${selectedSkills.length}/${MAX_REQUIRED_SKILLS}`}
-                done={selectedSkills.length >= 2}
+                done={experience === 'Sin experiencia previa' || selectedSkills.length >= 2}
                 accent="coral"
               />
               <SummaryRow label="Sello y condiciones" value={`${offers.length}/${MAX_OFFERS}`} done={offers.length > 0} accent="coral" />

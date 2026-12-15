@@ -6,10 +6,12 @@ PrimerPega es un prototipo web responsive construido con **Expo React + TypeScri
 
 El prototipo tiene dos lados en una misma aplicación:
 
-- **Lado talento (primer empleo):** registran habilidades, áreas de interés, prioridades, evidencia (proyectos propios, autoaprendizaje, pololos, voluntariados, cuidados o experiencias formales opcionales), una renta objetivo flexible y un medio de contacto directo. Ven PYMES ordenadas por afinidad y pueden **hablar directo por WhatsApp o correo**, sin postulaciones.
-- **Lado PYME (empresas):** registran el problema que necesitan resolver, habilidades requeridas, condiciones, experiencia realmente necesaria (sin título obligatorio), sello de la empresa y un medio de contacto directo. Ven talento rankeado y pueden **escribir directo por WhatsApp o correo** a los perfiles que les interesan.
+- **Lado talento (primer empleo):** pueden empezar sin habilidades, intereses, prioridades ni logros declarados. Ven todas las PYMES por afinidad actual o solo las abiertas desde cero; pueden preparar un contacto directo por WhatsApp o correo.
+- **Lado PYME (empresas):** describen su necesidad, condiciones y apertura a personas sin experiencia. En ese caso pueden publicar sin habilidades requeridas. Ven talento ordenado y pueden preparar el contacto externo.
 
 > **Datos 100% sintéticos.** Personas, PYMES, cargos, logros y contactos (WhatsApp y correo de ejemplo) fueron creados para la demo. No corresponden a personas ni empresas reales y no se solicita ni almacena información personal sensible. Ver [`docs/DATOS_SINTETICOS.md`](docs/DATOS_SINTETICOS.md).
+
+Los cambios de acceso desde cero y los resultados reales de pruebas están en [`docs/IMPLEMENTACION_QA.md`](docs/IMPLEMENTACION_QA.md).
 
 ---
 
@@ -44,6 +46,8 @@ python3 -m http.server 8099 --directory dist
 
 ```bash
 npm run typecheck   # verificación de tipos TypeScript
+npm test            # pruebas de dominio con Node y tsx
+npm run build:web && npm run test:e2e  # recorrido en Chrome instalado
 npm run start       # servidor Expo (QR para Expo Go)
 npm run android     # abrir en Android
 npm run ios         # abrir en iOS
@@ -56,11 +60,11 @@ La aplicación usa fuentes empaquetadas (`@expo-google-fonts/fraunces` y `@expo-
 ## 2. Guion de demo en vivo (2–3 minutos)
 
 1. **Inicio:** muestra el problema (*24,4% de desocupación juvenil 15–24 años, INE jul–sep 2026; 2,5× la tasa nacional; ~48% del empleo en mipymes*), los dos portales y la explicación del motor.
-2. **Lado talento:** entra a **Soy talento**. En la franja de demo pulsa **Camila · datos** (o **Fernanda · marketing** / **Benjamín · operaciones**). El perfil se carga y guarda al instante; el dashboard muestra las 10 PYMES ordenadas por afinidad.
+2. **Lado talento:** entra a **Soy talento** y pulsa **Alex · desde cero**. El perfil ficticio tiene cero habilidades, intereses, prioridades y logros. Abre **Desde Cero** para ver las PYMES que declaran aceptar principiantes, aun con afinidad baja.
 3. Abre el análisis completo del primer match: componentes del score, habilidades coincidentes y por reforzar, logro destacado, razones, brechas y recomendación.
-4. Pulsa **Hablar directo** en la mejor PYME (por ejemplo, DataWise Consultores). En la ventana de contacto elige **WhatsApp** o **Correo**, revisa o edita el mensaje sugerido enfocado en primer empleo y pulsa **Abrir WhatsApp** o **Abrir correo**. El mensaje queda listo en la app externa y el contacto se registra en *Tus conexiones*.
-5. **Lado PYME:** entra a **Soy PYME** y carga **DataWise · datos**. En el panel **Te escribieron directo** aparece Camila con su mensaje y canal. Pulsa **Responder directo** para contestarle por WhatsApp o correo. También puedes iniciar tú el contacto con **Hablar directo** desde cualquier tarjeta de candidato.
-6. Vuelve a **Soy talento** o **Soy PYME**: el contacto directo (canal, mensaje y hora) aparece registrado en ambos lados. No hay postulaciones, invitaciones ni aceptaciones pendientes.
+4. Abre **Cómo prepararme** en una tarjeta: revisa la práctica opcional, el recurso oficial pertinente y la simulación hipotética. Pulsa **Hablar directo** cuando quieras. El mensaje queda listo en la app externa; *Tus conexiones* registra solo el intento local, sin confirmar envío.
+5. **Lado PYME:** entra a **Soy PYME** y carga **DataWise · datos**. El panel **Intentos desde talento** muestra los intentos locales del lado joven. **Preparar respuesta** abre un mensaje editable para la aplicación externa.
+6. Vuelve a **Soy talento** o **Soy PYME**: el intento de contacto (canal, mensaje y hora) aparece en ambos lados del mismo dispositivo. No hay confirmación de envío, postulaciones ni aceptaciones pendientes.
 7. **Editar perfil / editar necesidad:** al modificar cualquier formulario, el ranking se recalcula al guardar.
 8. **Borrar datos locales:** disponible en el pie de página (confirmación en dos toques) para reiniciar la demo.
 
@@ -72,30 +76,32 @@ Los contactos directos se guardan en el mismo dispositivo y son visibles desde a
 
 ### Formulario de talento (3 pasos con validación)
 
-1. **Sobre ti:** nombre o seudónimo, titular, comuna, modalidad preferida, jornada, disponibilidad, **WhatsApp y/o correo de contacto** (al menos uno, validado) y **renta objetivo flexible** (se escribe cualquier monto líquido mensual o se ajusta con − / +; no hay rangos cerrados).
-2. **Habilidades e intereses:** habilidades del catálogo (agrupadas por área) + habilidades personalizadas, hasta 2 áreas de interés y hasta 3 prioridades. No se exige título: se puede marcar lo aprendido por cuenta propia.
+1. **Sobre ti:** nombre o seudónimo, titular opcional, comuna, modalidad preferida, jornada, disponibilidad, **WhatsApp y/o correo de contacto** (al menos uno, validado) y **renta objetivo flexible**.
+2. **Habilidades e intereses:** habilidades, hasta 2 áreas de interés y hasta 3 prioridades, todas opcionales. **Descubre habilidades cotidianas** sugiere habilidades del catálogo; solo se guardan tras confirmarlas.
 3. **Evidencia y potencial (opcional):** hasta 4 logros con título, tipo de evidencia y descripción con resultado. Los tipos incluyen autoaprendizaje, proyecto personal, trabajo informal, emprendimiento, voluntariado, cuidados y apoyo familiar, certificación, práctica o proyecto académico; todos pesan igual. Se puede continuar sin logros si la persona aún no tiene uno. Un panel lateral muestra el avance y consejos.
 
 ### Formulario de PYME (3 pasos con validación)
 
 1. **Tu PYME:** nombre, persona de contacto, **WhatsApp y/o correo de contacto** (al menos uno, validado), rubro, tamaño y comuna.
-2. **La necesidad:** cargo/rol, área, descripción del problema real, habilidades requeridas + personalizadas y experiencia realmente necesaria (sin experiencia previa, proyectos/autoaprendizaje o práctica hasta 1 año). El motor **detecta habilidades mencionadas en el texto libre** y avisa antes de guardar.
+2. **La necesidad:** cargo/rol, área, descripción del problema real y experiencia realmente necesaria. Las habilidades requeridas son opcionales si se elige **Sin experiencia previa**; en los otros modos se mantienen al menos dos. El motor también detecta habilidades mencionadas en el texto libre.
 3. **Condiciones y sello:** modalidad, jornada, **renta ofrecida flexible** (cualquier monto líquido mensual), número de vacantes y sellos/beneficios (aprendizaje, flexibilidad, estabilidad, etc.).
 
 ### Dashboard de talento
 
 - Banner con el mejor encaje, cuántas PYMES superan 65% de afinidad y la brecha más frecuente.
+- Filtro **Desde Cero** basado solo en la declaración empresarial de experiencia, sin umbral de afinidad; «Aprendizaje» se muestra por separado cuando está declarado.
+- Preparación opcional por oportunidad, recursos oficiales generales y simulación de una habilidad hipotética en una copia del perfil.
 - Tarjeta **Tu OMIL en [comuna]** bajo el mejor encaje: identifica la Oficina Municipal de Intermediación Laboral de la comuna del perfil (directorio en `src/data/omiles.ts`), abre su página oficial de OMIL y, cuando el municipio la publica, un acceso directo a sus **ofertas laborales** («Ver ofertas»). Si la comuna no tiene ficha, ofrece la Bolsa Nacional de Empleo; para Talca, cuyo sitio municipal no mantiene una página activa de OMIL, abre su ficha oficial en la BNE.
 - Tarjetas de PYME con score, etiqueta, condiciones, razones, habilidades coincidentes/faltantes, análisis expandible y logro destacado.
-- Sección **Tus conexiones** con el registro de contactos directos: a quién escribiste o quién te escribió, canal (WhatsApp o correo), mensaje y fecha. Sin estados de postulación.
+- Sección **Tus conexiones** con el último intento local de contacto, canal, mensaje y fecha. La app no confirma envío ni recepción.
 - Acciones: **Hablar directo** (abre el modal para elegir WhatsApp o correo y editar el mensaje) y **Volver a escribir**. Si la PYME es la publicación local del mismo dispositivo, se marca como propia y no permite iniciar un contacto nuevo; si ya hay una conversación con ella, sí permite continuar respondiendo.
 
 ### Dashboard de PYME
 
 - Banner con el mejor candidato, perfiles sobre 65% y brecha más frecuente.
-- Panel **Te escribieron directo** con las personas que contactaron a la PYME o respondieron a su mensaje (último contacto desde el lado del talento), su canal y mensaje, y botón **Responder directo**.
+- Panel **Intentos desde talento** con contactos preparados en este dispositivo, canal y mensaje, y botón **Preparar respuesta**.
 - Tarjetas de candidatos con monograma, score, condiciones, habilidades, evidencia/logros, brechas, análisis expandible y recomendación.
-- Panel **Actividad de tu PYME** con el historial de contactos directos enviados y recibidos (último canal, mensaje y fecha).
+- Panel **Actividad de tu PYME** con el último intento local por pareja (canal, mensaje y fecha).
 - Acciones: **Hablar directo** por WhatsApp o correo y **Volver a escribir**.
 
 ### Persistencia local
@@ -128,7 +134,7 @@ Los contactos directos se guardan en el mismo dispositivo y son visibles desde a
 │   │   └── ui.tsx             # Librería de UI (botones, chips, cards, score, barras…)
 │   ├── data/
 │   │   ├── catalog.ts         # Catálogo de habilidades, comunas, áreas, prioridades y límites de renta flexible
-│   │   └── synthetic.ts       # 12 talentos y 10 PYMES ficticias + atajos de demo
+│   │   └── synthetic.ts       # 13 talentos y 10 PYMES ficticias + atajos de demo
 │   ├── hooks/
 │   │   └── useResponsive.ts   # Breakpoints móvil/tablet/escritorio
 │   ├── lib/
@@ -223,10 +229,10 @@ El motor devuelve una narrativa distinta para **talento** y para **PYME** (`narr
 
 ### Datos de muestra
 
-- **12 talentos ficticios** en [`src/data/synthetic.ts`](src/data/synthetic.ts), con perfiles inspirados en egresados/as de cursos de programación, big data e IA: Camila Rojas, Matías Fuentes, Fernanda Soto, Nicolás Araya, Valentina Muñoz, Diego Sepúlveda, Antonia Lagos, Benjamín Torres, Javiera Castillo, Ignacio Pérez, Martina Herrera y Tomás Riquelme.
+- **13 talentos ficticios** en [`src/data/synthetic.ts`](src/data/synthetic.ts), incluido Alex Rivera con cero habilidades, intereses, prioridades y logros declarados.
 - **10 PYMES ficticias**: DataWise Consultores, Café Cordillera, Andina Logística, Estudio Tributario Maipo, Tienda Luma, Clínica Dental Sonrisa Sur, Verde Raíz, Agencia Brota, Constructora Bahía y Mercado Local.
 - **Atajos de demo:** Camila, Fernanda y Benjamín en talento; DataWise, Café Cordillera y Andina Logística en PYME.
-- Cada perfil sintético incluye un WhatsApp y un correo ficticios para demostrar el contacto directo (`+56 9 5555 01xx` / `02xx` y dominio `demo.primerpega.cl`). No son datos reales ni deben usarse como tales.
+- Los perfiles sintéticos usan contactos ficticios (`+56 9 5555 01xx` / `02xx` y dominio `demo.primerpega.cl`); Alex solo tiene correo. No deben usarse para envíos reales.
 - Los datos fueron redactados manualmente para el prototipo, sin scraping ni registro de personas reales. Ver detalle en [`docs/DATOS_SINTETICOS.md`](docs/DATOS_SINTETICOS.md).
 
 ### Fuente de las cifras de contexto
@@ -243,9 +249,9 @@ Estas cifras se usan solo como contexto del problema; no se procesan datos del I
 
 ## 7. Privacidad y manejo de datos
 
-- **Minimización:** solo se piden datos necesarios para el match (nombre o seudónimo, comuna, preferencias, habilidades, logros) y un medio de contacto directo (WhatsApp o correo) para coordinar la conversación. No se solicitan RUT, fecha de nacimiento, dirección, CV ni documentos.
+- **Minimización:** el registro pide nombre o seudónimo, comuna, condiciones básicas, renta objetivo y un medio de contacto validado. Habilidades, intereses, prioridades y logros son opcionales. No se solicitan RUT, fecha de nacimiento, dirección, CV ni documentos.
 - **Almacenamiento local:** todo queda en el dispositivo en AsyncStorage (`primerpega:state:v1`). No hay servidor, base de datos remota ni autenticación.
-- **Contacto directo fuera de la app:** al elegir WhatsApp o correo, PrimerPega genera un enlace `wa.me` o `mailto:` y abre la aplicación externa con el mensaje editable listo para enviar. PrimerPega no envía mensajes ni comparte datos con terceros por sí mismo; el registro del contacto (canal, mensaje y fecha) queda en el almacenamiento local.
+- **Contacto directo fuera de la app:** al elegir WhatsApp o correo, PrimerPega genera un enlace `wa.me` o `mailto:` y abre la aplicación externa con el mensaje listo. PrimerPega no envía mensajes ni confirma recepción; conserva un intento local con canal, mensaje y fecha.
 - **Control del usuario:** se puede editar el perfil/necesidad en cualquier momento y borrar todos los datos locales desde el pie de página con confirmación en dos toques.
 - **Explicabilidad:** el usuario ve por qué se produjo cada match y qué puede reforzar; no se ocultan criterios ni se usan modelos opacos.
 - **Datos sintéticos:** los ejemplos están marcados como tales en la interfaz y no representan personas ni empresas reales. Los WhatsApp y correos de ejemplo usan valores ficticios claramente identificables; en la demo no deben ingresarse datos personales reales.

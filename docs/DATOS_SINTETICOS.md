@@ -16,7 +16,7 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 
 | Archivo | Contenido |
 |---|---|
-| `src/data/synthetic.ts` | 12 talentos sintéticos (`SYNTHETIC_TALENTS`), 10 PYMES sintéticas (`SYNTHETIC_COMPANIES`) y atajos de demo (`TALENT_EXAMPLES`, `COMPANY_EXAMPLES`). |
+| `src/data/synthetic.ts` | 13 talentos sintéticos (`SYNTHETIC_TALENTS`), 10 PYMES sintéticas (`SYNTHETIC_COMPANIES`) y atajos de demo (`TALENT_EXAMPLES`, `COMPANY_EXAMPLES`). |
 | `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades, tipos de evidencia y límites para la renta flexible. |
 | `src/data/omiles.ts` | Directorio de derivación a las OMIL de las 12 comunas del catálogo, con enlaces oficiales verificados a páginas de OMIL/empleo municipal y, cuando existen, a sus portales de ofertas laborales (`offersUrl`). Para Talca, sin página municipal activa de OMIL, se enlaza su ficha oficial en la BNE. No contiene datos personales ni perfiles ficticios: es información institucional pública de referencia. |
 
@@ -37,7 +37,7 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 | Martina Herrera | Santiago Centro | Analista de marketing y datos |
 | Tomás Riquelme | Maipú | Soporte técnico y e-commerce |
 
-Cada perfil incluye habilidades, intereses, prioridades, una renta objetivo numérica flexible, un WhatsApp y un correo ficticios para el contacto directo, y 2–3 logros con descripciones que simulan evidencia de autoaprendizaje, proyectos personales, trabajos informales, emprendimientos, voluntariados, prácticas, estudios o certificaciones. Los perfiles no exigen título ni práctica: la evidencia puede venir de cualquier trayectoria. Por ejemplo, Camila Rojas usa el WhatsApp ficticio `+56 9 5555 0101` y el correo `camila.rojas@demo.primerpega.cl`.
+La mayoría de perfiles incluyen habilidades, intereses, prioridades y ejemplos de actividades. Alex Rivera permite demostrar el acceso desde cero: esos cuatro campos están vacíos y usa solo un correo ficticio. Los perfiles no exigen título ni práctica: la evidencia puede venir de cualquier trayectoria.
 
 ## 4. PYMES ficticias (10)
 

@@ -8,6 +8,24 @@ import type { CompanyProfile, TalentProfile } from '../types';
  */
 export const SYNTHETIC_TALENTS: TalentProfile[] = [
   {
+    id: 'tal-desde-cero',
+    name: 'Alex Rivera',
+    headline: 'Buscando mi primera oportunidad',
+    comuna: 'Maipú',
+    modality: 'Híbrido',
+    journey: 'Full-time',
+    availability: 'Inmediata',
+    expectedSalary: 600000,
+    whatsapp: '',
+    email: 'alex.rivera@demo.primerpega.cl',
+    skills: [],
+    customSkills: [],
+    interests: [],
+    priorities: [],
+    achievements: [],
+    isExample: true,
+  },
+  {
     id: 'tal-camila',
     name: 'Camila Rojas',
     headline: 'Analista de datos junior · Python, SQL y Power BI',
@@ -625,6 +643,7 @@ export const SYNTHETIC_COMPANIES: CompanyProfile[] = [
 
 /** Plantillas que se cargan con un clic desde el formulario para probar la demo en vivo. */
 export const TALENT_EXAMPLES: { key: string; label: string; hint: string; talentId: string }[] = [
+  { key: 'desde-cero', label: 'Alex · desde cero', hint: 'Sin habilidades ni logros declarados', talentId: 'tal-desde-cero' },
   { key: 'datos', label: 'Camila · datos', hint: 'Python, SQL y Power BI', talentId: 'tal-camila' },
   { key: 'contenido', label: 'Fernanda · contenido', hint: 'Redes, Canva y redacción', talentId: 'tal-fernanda' },
   { key: 'logistica', label: 'Benjamín · logística', hint: 'Inventario, rutas y Excel', talentId: 'tal-benjamin' },

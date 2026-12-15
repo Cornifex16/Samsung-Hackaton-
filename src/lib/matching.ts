@@ -435,8 +435,8 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
     talentReasons.push(`Tu logro ${topTitle} es un buen punto de partida, aunque puedes hacerlo más específico con resultados y números.`);
     companyReasons.push(`${candidateFirst} tiene el logro ${topTitle}, aunque falta más detalle sobre su impacto.`);
   } else {
-    talentReasons.push(`Aún no agregaste evidencia: no necesitas título ni práctica, pero sumar un proyecto, autoaprendizaje o trabajo previo mejora tu match.`);
-    companyReasons.push(`${candidateFirst} aún no registra logros; evalúa sus habilidades con una prueba práctica o una conversación.`);
+    talentReasons.push(`Aún no has añadido ejemplos de lo que sabes hacer. Puedes conversar ahora y completarlos después.`);
+    companyReasons.push(`${candidateFirst} aún no ha añadido ejemplos; una conversación o actividad práctica puede ayudar a conocer su potencial.`);
   }
 
   const conditionReasonsTalent: string[] = [];
@@ -530,8 +530,16 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
   if (availabilityFit < 0.8) {
     companyGaps.push(`Su disponibilidad es "${talent.availability.toLowerCase()}".`);
   }
-  if (talentGaps.length === 0) talentGaps.push('Sin brechas críticas: tu perfil cubre lo esencial de la vacante.');
-  if (companyGaps.length === 0) companyGaps.push('Sin brechas críticas: el perfil cubre lo esencial de la vacante.');
+  if (talentGaps.length === 0) talentGaps.push(
+    explicitRefs.length + inferredRefs.length === 0
+      ? 'Sin brechas críticas: Requisitos por definir. No se puede comprobar afinidad de habilidades todavía.'
+      : 'Sin brechas críticas: tu perfil cubre lo esencial de la vacante.',
+  );
+  if (companyGaps.length === 0) companyGaps.push(
+    explicitRefs.length + inferredRefs.length === 0
+      ? 'Sin brechas críticas: Requisitos por definir. El valor neutral no demuestra habilidades.'
+      : 'Sin brechas críticas: el perfil cubre lo esencial de la vacante.',
+  );
 
   // ---------- Recomendación ----------
   const firstMissing = missingSkills[0];
@@ -540,14 +548,16 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
   let talentRecommendation: string;
   if (firstMissing) {
     talentRecommendation = topEvidenceTitle
-      ? `Escribe directo por WhatsApp o correo destacando ${topEvidenceTitle} y refuerza ${firstMissing} antes de la conversación.`
-      : `Escribe directo por WhatsApp o correo y refuerza ${firstMissing} antes de la conversación.`;
+      ? `Escribe directo por WhatsApp o correo destacando ${topEvidenceTitle}. Si quieres, practica ${firstMissing} para la conversación.`
+      : `Escribe directo por WhatsApp o correo. Si quieres, practica ${firstMissing} para la conversación.`;
   } else if (score >= 80) {
     talentRecommendation = topEvidenceTitle
       ? `Escribe directo por WhatsApp o correo y lleva ${topEvidenceTitle} como tu mejor carta de presentación.`
       : `Escribe directo por WhatsApp o correo: tu perfil calza muy bien con lo que busca ${company.name}.`;
   } else {
-    talentRecommendation = `Escribe directo por WhatsApp o correo y conecta tus logros con la necesidad de ${company.name}.`;
+    talentRecommendation = topAchievement
+      ? `Escribe directo por WhatsApp o correo y conecta tus logros con la necesidad de ${company.name}.`
+      : `Escribe directo por WhatsApp o correo para conocer la necesidad de ${company.name}.`;
   }
 
   let companyRecommendation: string;
@@ -556,9 +566,11 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
   } else if (score >= 80) {
     companyRecommendation = topAchievement
       ? `Escribe a ${candidateFirst} por WhatsApp o correo y pídele que cuente cómo logró ${topEvidenceTitle}.`
-      : `Escribe a ${candidateFirst} por WhatsApp o correo: su perfil cubre las habilidades clave.`;
+      : `Escribe a ${candidateFirst} por WhatsApp o correo para conversar sobre la necesidad.`;
   } else {
-    companyRecommendation = `Escribe a ${candidateFirst} por WhatsApp o correo si buscas alguien con evidencia en ${topEvidenceTitle ?? 'proyectos reales'}.`;
+    companyRecommendation = topEvidenceTitle
+      ? `Escribe a ${candidateFirst} por WhatsApp o correo para conversar sobre ${topEvidenceTitle}.`
+      : `Escribe a ${candidateFirst} por WhatsApp o correo para conocer sus intereses y disposición a aprender.`;
   }
 
   const narrativeForTalent: PerspectiveNarrative = {

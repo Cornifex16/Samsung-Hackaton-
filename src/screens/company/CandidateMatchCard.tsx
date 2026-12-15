@@ -57,8 +57,8 @@ export function CandidateMatchCard({
         <Pill
           label={
             connection.lastContactBy === 'empresa'
-              ? `Contactaste por ${connection.channel}`
-              : `Te escribió por ${connection.channel}`
+              ? `Contacto preparado por ${connection.channel}`
+              : `Intento de contacto por ${connection.channel}`
           }
           tone="success"
           icon={connection.channel === 'WhatsApp' ? 'message-circle' : 'mail'}
@@ -102,7 +102,7 @@ export function CandidateMatchCard({
         <View style={{ alignItems: 'center', gap: 3, width: 72 }}>
           <ScoreBadge score={match.score} tone={match.tone} size={isMobile ? 62 : 68} />
           <AppText align="center" style={{ fontFamily: fonts.bold, fontSize: 10.5, lineHeight: 14, color: palette.text }}>
-            {match.label}
+            Afinidad actual · {match.label}
           </AppText>
         </View>
       </View>
@@ -162,7 +162,11 @@ export function CandidateMatchCard({
           <AppText style={{ fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: colors.green }}>
             Cumple todas las habilidades clave de tu necesidad.
           </AppText>
-        ) : null}
+        ) : (
+          <AppText style={{ fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: colors.muted }}>
+            Requisitos por definir. El valor neutral de habilidades no demuestra competencias.
+          </AppText>
+        )}
 
         {match.topAchievement ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 1 }}>

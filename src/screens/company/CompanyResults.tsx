@@ -50,7 +50,7 @@ function companyConnectionMeta(connection: Connection): CompanyConnectionMeta {
   const isWhatsApp = connection.channel === 'WhatsApp';
   const mine = connection.lastContactBy === 'empresa';
   return {
-    label: mine ? `Contactaste por ${connection.channel}` : `Te escribió por ${connection.channel}`,
+    label: mine ? `Contacto preparado por ${connection.channel}` : `Intento de contacto por ${connection.channel}`,
     tone: 'success',
     icon: isWhatsApp ? 'message-circle' : 'mail',
     color: colors.success,
@@ -194,13 +194,13 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Feather name="message-circle" size={15} color={colors.coralDark} />
                   <AppText variant="tiny" style={{ color: colors.coralDark }}>
-                    TE ESCRIBIERON DIRECTO
+                    INTENTOS DESDE TALENTO
                   </AppText>
                 </View>
                 <Pill label={`${incomingContacts.length}`} tone="coral" icon="message-circle" />
               </View>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-                Estas personas te escribieron por WhatsApp o correo desde el lado del talento y esperan tu respuesta. No hay postulaciones que aceptar: respóndeles directo y coordina una conversación.
+                Se preparó un contacto desde el lado del talento en este dispositivo. PrimerPega no puede confirmar si el mensaje se envió o recibió.
               </AppText>
               <View style={{ gap: 9 }}>
                 {incomingContacts.map((connection) => {
@@ -214,7 +214,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
                             {connection.candidateName}
                           </AppText>
                           <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.muted }} numberOfLines={1}>
-                            Te escribió por {connection.channel} · {timeAgoShort(connection.createdAt)}
+                            Intento de contacto por {connection.channel} · {timeAgoShort(connection.createdAt)}
                           </AppText>
                           {connection.message ? (
                             <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.inkSoft }} numberOfLines={2}>
@@ -226,7 +226,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
                       </View>
                       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                         <Button
-                          label="Responder directo"
+                          label="Preparar respuesta"
                           icon={connection.channel === 'WhatsApp' ? 'message-circle' : 'mail'}
                           iconPosition="left"
                           variant="coral"
@@ -342,7 +342,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
                   Todavía no hay movimiento.
                 </AppText>
                 <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.muted }}>
-                  Habla directo con un perfil por WhatsApp o correo con «Hablar directo». Cada mensaje que envíes o recibas quedará registrado acá, sin postulaciones.
+                  Abre WhatsApp o correo desde «Hablar directo». Guardamos el último intento local; confirma el envío en la aplicación externa.
                 </AppText>
               </View>
             ) : (
@@ -365,7 +365,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: '#3F5216' }}>
-              Cuando contactas a un perfil o te escriben directo por WhatsApp o correo, el contacto queda registrado en ambos lados. Sin postulaciones ni esperas: coordinan directo.
+              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PrimerPega y el envío se confirma allí.
             </AppText>
             <Button label="Probar lado talento" icon="arrow-right" variant="dark" size="sm" onPress={onNavigateTalent} style={{ alignSelf: 'flex-start' }} />
           </Card>

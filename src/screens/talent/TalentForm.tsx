@@ -22,6 +22,7 @@ import {
 } from '../../data/catalog';
 import { SYNTHETIC_TALENTS, TALENT_EXAMPLES } from '../../data/synthetic';
 import { formatCLP } from '../../lib/format';
+import { ACTIVITIES, suggestSkills, type Activity } from '../../lib/discover';
 import { isValidEmail, isValidWhatsapp } from '../../lib/contact';
 import type { Achievement, AchievementType, Availability, Journey, Modality, TalentProfile } from '../../types';
 import {
@@ -53,7 +54,7 @@ const STEP_META = [
   {
     label: 'Habilidades e intereses',
     title: '¿Qué sabes hacer y qué buscas?',
-    subtitle: 'Elige lo que ya sabes hacer, aunque lo hayas aprendido por tu cuenta, las áreas que te interesan y lo que valoras en una pega.',
+    subtitle: 'Puedes sumar habilidades, intereses y prioridades cuando los descubras. También puedes continuar sin elegir ninguno.',
   },
   {
     label: 'Evidencia y potencial',
@@ -109,6 +110,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
     initialProfile ? [...initialProfile.skills, ...initialProfile.customSkills.map((label) => `custom:${label}`)] : [],
   );
   const [customSkillInput, setCustomSkillInput] = useState('');
+  const [activities, setActivities] = useState<Activity[]>([]);
   const [interests, setInterests] = useState<string[]>(initialProfile?.interests ?? []);
   const [priorities, setPriorities] = useState<string[]>(initialProfile?.priorities ?? []);
   const [achievements, setAchievements] = useState<Achievement[]>(
@@ -120,6 +122,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
 
   const selectedCustom = selectedSkills.filter((id) => id.startsWith('custom:'));
   const selectedCatalogCount = selectedSkills.length - selectedCustom.length;
+  const suggestedSkills = suggestSkills(activities).filter((id) => !selectedSkills.includes(id));
 
   const clearError = (key: keyof FormErrors) => {
     setErrors((previous) => (previous[key] ? { ...previous, [key]: undefined } : previous));
@@ -220,11 +223,6 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
         nextErrors.salary = `Ingresa una renta objetivo entre ${formatCLP(SALARY_BOUNDS.min)} y ${formatCLP(SALARY_BOUNDS.max)}. Puedes cambiar el monto cuando quieras.`;
       }
     }
-    if (stepIndex === 1) {
-      if (selectedSkills.length < 2) nextErrors.skills = 'Elige al menos 2 habilidades para encontrar un buen match.';
-      if (interests.length === 0) nextErrors.interests = 'Elige al menos 1 área de interés.';
-      if (priorities.length === 0) nextErrors.priorities = 'Elige al menos 1 prioridad.';
-    }
     if (stepIndex === 2) {
       const hasPartial = achievements.some(
         (achievement) =>
@@ -249,10 +247,9 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
       }));
     const catalogSkills = selectedSkills.filter((id) => !id.startsWith('custom:'));
     const customSkills = selectedSkills.filter((id) => id.startsWith('custom:')).map((id) => id.slice(7).trim());
-    const fallbackHeadline = `Talento junior · ${catalogSkills
-      .slice(0, 2)
-      .map((id) => skillLabel(id))
-      .join(' y ') || 'primera oportunidad'}`;
+    const fallbackHeadline = catalogSkills.length > 0
+      ? `Talento junior · ${catalogSkills.slice(0, 2).map((id) => skillLabel(id)).join(' y ')}`
+      : 'Buscando mi primera oportunidad';
 
     const profile: TalentProfile = {
       id: initialProfile?.id ?? 'talento-local',
@@ -537,8 +534,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
               <>
                 <Field
                   label="Tus habilidades"
-                  hint={`elige entre 2 y ${MAX_SKILLS} · seleccionadas: ${selectedSkills.length}/${MAX_SKILLS}`}
-                  required
+                  hint={`opcional · hasta ${MAX_SKILLS} · seleccionadas: ${selectedSkills.length}/${MAX_SKILLS}`}
                   error={errors.skills}
                 >
                   <View style={{ gap: 14 }}>
@@ -607,10 +603,25 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                   </View>
                 </Field>
 
+                <Card tone="lime" style={{ padding: 16, gap: 10 }}>
+                  <AppText variant="h4">Descubre habilidades cotidianas</AppText>
+                  <AppText variant="small" color={colors.inkSoft}>Estas preguntas son opcionales. Solo añadiremos una habilidad si tú la confirmas.</AppText>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {ACTIVITIES.map((activity) => (
+                      <Chip key={activity.id} label={activity.question} accent="lime" selected={activities.includes(activity.id)} onPress={() => setActivities((current) => current.includes(activity.id) ? current.filter((id) => id !== activity.id) : [...current, activity.id])} />
+                    ))}
+                  </View>
+                  {suggestedSkills.length > 0 ? <AppText variant="tiny">SUGERENCIAS PARA CONFIRMAR</AppText> : null}
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {suggestedSkills.map((id) => (
+                      <Button key={id} label={`Agregar ${skillLabel(id)}`} variant="outline" size="sm" onPress={() => toggleSkill(id)} disabled={selectedSkills.length >= MAX_SKILLS} />
+                    ))}
+                  </View>
+                </Card>
+
                 <Field
                   label="Áreas que te interesan"
                   hint={`elige hasta ${MAX_INTERESTS} · seleccionadas: ${interests.length}/${MAX_INTERESTS}`}
-                  required
                   error={errors.interests}
                 >
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -633,7 +644,6 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                 <Field
                   label="Lo que valoras en una pega"
                   hint={`elige hasta ${MAX_PRIORITIES} · seleccionadas: ${priorities.length}/${MAX_PRIORITIES}`}
-                  required
                   error={errors.priorities}
                 >
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -794,10 +804,10 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
               <SummaryRow label="Datos y comuna" value={name.trim().length >= 2 && comuna ? 'Listo' : 'Pendiente'} done={name.trim().length >= 2 && Boolean(comuna)} />
               <SummaryRow label="Contacto directo" value={contactMethod} done={Boolean(whatsapp.trim() || email.trim())} />
               <SummaryRow label="Renta objetivo" value={expectedSalary >= SALARY_BOUNDS.min ? 'Flexible' : 'Pendiente'} done={expectedSalary >= SALARY_BOUNDS.min} />
-              <SummaryRow label="Habilidades" value={`${selectedSkills.length}/${MAX_SKILLS}`} done={selectedSkills.length >= 2} />
-              <SummaryRow label="Áreas de interés" value={`${interests.length}/${MAX_INTERESTS}`} done={interests.length > 0} />
-              <SummaryRow label="Prioridades" value={`${priorities.length}/${MAX_PRIORITIES}`} done={priorities.length > 0} />
-              <SummaryRow label="Logros (opcional)" value={completedAchievements > 0 ? `${completedAchievements}` : 'Sin logros'} done={completedAchievements > 0} />
+              <SummaryRow label="Habilidades (opcional)" value={selectedSkills.length > 0 ? `${selectedSkills.length}/${MAX_SKILLS}` : 'Por descubrir'} done />
+              <SummaryRow label="Áreas de interés (opcional)" value={interests.length > 0 ? `${interests.length}/${MAX_INTERESTS}` : 'Por descubrir'} done />
+              <SummaryRow label="Prioridades (opcional)" value={priorities.length > 0 ? `${priorities.length}/${MAX_PRIORITIES}` : 'Por descubrir'} done />
+              <SummaryRow label="Logros (opcional)" value={completedAchievements > 0 ? `${completedAchievements}` : 'Puedes agregarlos después'} done />
             </View>
             <View style={{ backgroundColor: colors.bgAlt, borderRadius: 14, padding: 12 }}>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.inkSoft }}>
