@@ -1,2 +1,6 @@
-*.pdf
 node_modules
+dist
+.expo
+*.pdf
+*.log
+.DS_Store

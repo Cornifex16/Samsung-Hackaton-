@@ -721,7 +721,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
 
           <Card tone="lime" style={{ padding: 20, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Feather name="lightbulb" size={16} color="#3D560B" />
+              <Feather name="sun" size={16} color="#3D560B" />
               <AppText style={{ fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color: '#3D560B' }}>3 tips para un buen match</AppText>
             </View>
             <TipRow text="Sé concreto: «Dashboard en Power BI» dice más que «manejo de datos»." />

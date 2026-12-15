@@ -1,0 +1,84 @@
+# Datos sintéticos de PrimerPega
+
+Documento de trazabilidad sobre los datos ficticios usados en el prototipo del **Hackathon Samsung Innovation Campus 2026**.
+
+## 1. Declaración de origen
+
+Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logros y conexiones incluidas en la aplicación son **ficticios** y fueron redactados manualmente para la demo. No provienen de scraping, bases de datos reales ni registros de postulantes.
+
+- No corresponden a personas ni empresas reales.
+- Cualquier parecido con nombres o situaciones reales es coincidencia.
+- No contienen RUT, direcciones, teléfonos, correos, fechas de nacimiento ni otros datos personales.
+- Los nombres de PYMES y personas son inventados para ilustrar los flujos.
+
+## 2. Archivos que contienen los datos
+
+| Archivo | Contenido |
+|---|---|
+| `src/data/synthetic.ts` | 12 talentos sintéticos (`SYNTHETIC_TALENTS`), 10 PYMES sintéticas (`SYNTHETIC_COMPANIES`) y atajos de demo (`TALENT_EXAMPLES`, `COMPANY_EXAMPLES`). |
+| `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades y tramos de renta. |
+
+## 3. Talentos ficticios (12)
+
+| Nombre | Comuna | Perfil / interés principal |
+|---|---|---|
+| Camila Rojas | Maipú | Analista de datos junior · Python, SQL, Power BI |
+| Matías Fuentes | Puente Alto | Trainee de datos · Excel, SQL, Python |
+| Fernanda Soto | Ñuñoa | Community manager junior · contenido y redes |
+| Nicolás Araya | Valparaíso | Soporte TI y operaciones |
+| Valentina Muñoz | San Bernardo | Atención al cliente y coordinación |
+| Diego Sepúlveda | Concepción | Asistente contable-administrativo |
+| Antonia Lagos | Providencia | Diseñadora junior · Figma, Canva y contenido digital |
+| Benjamín Torres | Quilicura | Operaciones y logística · Inventario, Excel y rutas |
+| Javiera Castillo | Talca | Asistente administrativa · Excel, redacción y atención |
+| Ignacio Pérez | Las Condes | Desarrollador junior · Python, SQL y Machine Learning |
+| Martina Herrera | Santiago Centro | Analista de marketing y datos |
+| Tomás Riquelme | Maipú | Soporte técnico y e-commerce |
+
+Cada perfil incluye habilidades, intereses, prioridades y 2–3 logros con descripciones que simulan evidencia de proyectos académicos, prácticas, emprendimientos, voluntariados o certificaciones.
+
+## 4. PYMES ficticias (10)
+
+| PYME | Sector | Comuna | Rol publicado |
+|---|---|---|---|
+| DataWise Consultores | Tecnología y consultoría | Las Condes | Trainee en análisis de datos |
+| Café Cordillera | Retail y alimentos | Providencia | Community manager junior |
+| Andina Logística | Logística y transporte | Quilicura | Analista de datos junior para operaciones |
+| Estudio Tributario Maipo | Servicios profesionales | Santiago Centro | Asistente contable-administrativo |
+| Tienda Luma | Comercio electrónico | Ñuñoa | Asistente de e-commerce y ventas |
+| Clínica Dental Sonrisa Sur | Salud | San Bernardo | Recepcionista y coordinador/a de pacientes |
+| Verde Raíz | Agroindustria | Colina | Soporte TI y control de inventario |
+| Agencia Brota | Marketing y diseño | Ñuñoa | Diseñador/a junior de contenido digital |
+| Constructora Bahía | Construcción | Valparaíso | Asistente de control de proyectos |
+| Mercado Local | Retail y alimentos | Concepción | Soporte técnico y digitalización de inventario |
+
+Cada PYME declara descripción de la necesidad, habilidades requeridas, condiciones (modalidad, jornada, renta, vacantes) y sellos/beneficios.
+
+## 5. Atajos de demo
+
+- **Talento:** Camila (datos), Fernanda (marketing), Benjamín (operaciones). Al pulsarlos se carga el perfil sintético y se guarda localmente para mostrar el dashboard de inmediato.
+- **PYME:** DataWise (datos), Café Cordillera (marketing), Andina Logística (operaciones).
+
+Los perfiles cargados como ejemplo quedan marcados con la etiqueta «Perfil de ejemplo» o «PYME de ejemplo». Al editarlos se convierten en perfiles locales del dispositivo.
+
+## 6. Fuente de las cifras de contexto
+
+La portada muestra tres cifras del problema, tomadas del **Kit del Jurado Hackathon SIC 2026**:
+
+| Cifra | Dato | Fuente citada en el kit |
+|---|---|---|
+| 24,4% | Tasa de desocupación juvenil (15–24 años) | INE, trimestre julio–septiembre 2026 |
+| 2,5× | Relación con la tasa nacional de desocupación | INE, trimestre julio–septiembre 2026 |
+| ~48% | Participación de las mipymes en el empleo | Kit del Jurado SIC 2026 |
+
+Estas cifras son contenido informativo estático; la aplicación no consume ni procesa microdatos del INE.
+
+## 7. Datos creados por el usuario en la demo
+
+Cuando una persona usa los formularios, los datos que ingresa se guardan solo en su dispositivo con `AsyncStorage` bajo la clave `primerpega:state:v1`. No se envían a ningún servidor. El botón **Borrar mis datos locales** del pie de página elimina el perfil de talento, la ficha de PYME y las conexiones.
+
+## 8. Cómo mantener la separación entre datos reales y ficticios
+
+- No reemplazar los perfiles sintéticos por datos reales sin actualizar este documento, el aviso de privacidad de la interfaz y el plan de tratamiento de datos.
+- Si se agregan nuevos ejemplos, mantener la etiqueta `isExample: true` y nombres claramente ficticios.
+- Cualquier integración futura con datos reales debe contar con consentimiento informado, minimización y medidas de seguridad antes de salir del entorno local.

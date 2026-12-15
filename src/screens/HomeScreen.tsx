@@ -129,7 +129,7 @@ const PORTALS: {
 
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const { isMobile, isTablet, isDesktop, width, gutter } = useResponsive();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -341,7 +341,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
 
         {/* VIABILITY & DATA */}
         <View style={{ marginTop: isMobile ? 46 : 74 }}>
-          <Card elevated style={{ padding: isMobile ? 20 : 30 }} borderRadius={30}>
+          <Card elevated style={{ padding: isMobile ? 20 : 30, borderRadius: 30 }}>
             <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: isMobile ? 22 : 34 }}>
               <View style={{ flex: 1.05, gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
