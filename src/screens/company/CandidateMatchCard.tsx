@@ -24,9 +24,7 @@ interface CandidateMatchCardProps {
   isLocalTalent: boolean;
   connection?: Connection;
   defaultExpanded?: boolean;
-  onInvite: (item: CandidateMatch) => void;
-  onAcceptApplication: (connectionId: string) => void;
-  onDeclineApplication: (connectionId: string) => void;
+  onContact: (item: CandidateMatch) => void;
 }
 
 export function CandidateMatchCard({
@@ -34,9 +32,7 @@ export function CandidateMatchCard({
   isLocalTalent,
   connection,
   defaultExpanded = false,
-  onInvite,
-  onAcceptApplication,
-  onDeclineApplication,
+  onContact,
 }: CandidateMatchCardProps) {
   const { isMobile } = useResponsive();
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -45,55 +41,49 @@ export function CandidateMatchCard({
   const narrative = match.narrative.company;
   const noCriticalGaps = narrative.gaps.length === 1 && narrative.gaps[0].startsWith('Sin brechas');
   const extraReasons = narrative.reasons.slice(2);
-  const applied = connection?.initiatedBy === 'talento' && connection.status === 'postulado';
 
-  const renderActions = () => {
-    if (connection) {
-      if (connection.status === 'postulado' && connection.initiatedBy === 'talento') {
-        return (
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', width: isMobile ? '100%' : undefined }}>
-            <Button
-              label="Me interesa"
-              icon="check"
-              iconPosition="left"
-              variant="coral"
-              size="md"
-              onPress={() => onAcceptApplication(connection.id)}
-              style={isMobile ? { flexGrow: 1 } : undefined}
-            />
-            <Button label="Descartar" variant="outline" size="md" onPress={() => onDeclineApplication(connection.id)} />
-          </View>
-        );
-      }
-      if (connection.status === 'invitado') {
-        return <Button label="Invitación enviada" icon="check" iconPosition="left" variant="success" size="md" disabled />;
-      }
-      if (connection.status === 'match') {
-        return <Button label="¡Conexión activa!" icon="check-circle" iconPosition="left" variant="success" size="md" disabled />;
-      }
-      if (connection.status === 'cerrado') {
-        return <Button label="Descartado" variant="outline" size="md" disabled />;
-      }
-    }
-    return (
+  const renderActions = () => (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 8,
+        width: isMobile ? '100%' : undefined,
+      }}
+    >
+      {connection ? (
+        <Pill
+          label={
+            connection.lastContactBy === 'empresa'
+              ? `Contactaste por ${connection.channel}`
+              : `Te escribió por ${connection.channel}`
+          }
+          tone="success"
+          icon={connection.channel === 'WhatsApp' ? 'message-circle' : 'mail'}
+        />
+      ) : (
+        <Pill label="WhatsApp o correo" tone="coral" icon="message-circle" />
+      )}
       <Button
-        label="Invitar a conversar"
-        icon="mail"
+        label={connection ? 'Volver a escribir' : 'Hablar directo'}
+        icon={connection?.channel === 'Correo' ? 'mail' : 'message-circle'}
         iconPosition="left"
         variant="coral"
         size="md"
-        onPress={() => onInvite(item)}
+        onPress={() => onContact(item)}
         style={isMobile ? { flexGrow: 1 } : undefined}
       />
-    );
-  };
+    </View>
+  );
 
   return (
     <Card
       style={{
         padding: isMobile ? 16 : 22,
         gap: 15,
-        ...(connection ? { borderColor: connection.status === 'cerrado' ? colors.line : colors.coral, borderWidth: 1.5 } : {}),
+        ...(connection ? { borderColor: colors.coral, borderWidth: 1.5 } : {}),
       }}
     >
       {/* Encabezado */}
@@ -108,11 +98,6 @@ export function CandidateMatchCard({
             {!isLocalTalent && candidate.isExample ? <Pill label="Ejemplo" tone="neutral" /> : null}
           </View>
           <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.inkSoft }}>{candidate.headline}</AppText>
-          {applied ? (
-            <View style={{ marginTop: 4, flexDirection: 'row' }}>
-              <Pill label="Postuló a tu vacante" tone="coral" icon="send" />
-            </View>
-          ) : null}
         </View>
         <View style={{ alignItems: 'center', gap: 3, width: 72 }}>
           <ScoreBadge score={match.score} tone={match.tone} size={isMobile ? 62 : 68} />
@@ -128,7 +113,7 @@ export function CandidateMatchCard({
         <Pill label={candidate.modality} icon="wifi" />
         <Pill label={candidate.journey} icon="clock" />
         <Pill label={`Disponible: ${candidate.availability.toLowerCase()}`} icon="calendar" />
-        <Pill label={`Pretensión ${formatCLP(candidate.expectedSalary)}`} icon="dollar-sign" />
+        <Pill label={`Renta objetivo ${formatCLP(candidate.expectedSalary)}`} icon="dollar-sign" />
       </View>
 
       {/* Por qué encaja */}

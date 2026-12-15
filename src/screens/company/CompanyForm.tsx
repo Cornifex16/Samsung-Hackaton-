@@ -11,18 +11,21 @@ import {
   AREAS,
   COMMUNES,
   COMPANY_SIZES,
+  DEFAULT_COMPANY_SALARY,
+  EXPERIENCE_LEVEL_DESCRIPTIONS,
   EXPERIENCE_LEVELS,
   JOURNEYS,
   MODALITIES,
   PRIORITY_OPTIONS,
-  SALARY_OPTIONS_COMPANY,
+  SALARY_BOUNDS,
   SECTORS,
   SKILL_GROUPS,
   skillLabel,
 } from '../../data/catalog';
 import { COMPANY_EXAMPLES, SYNTHETIC_COMPANIES } from '../../data/synthetic';
 import { extractSkillsFromText } from '../../lib/matching';
-import { formatCLP, shortCLP } from '../../lib/format';
+import { formatCLP } from '../../lib/format';
+import { isValidEmail, isValidWhatsapp } from '../../lib/contact';
 import type { CompanyProfile, CompanySize, ExperienceLevel, Journey, Modality } from '../../types';
 import {
   AppText,
@@ -34,6 +37,7 @@ import {
   Notice,
   OptionCard,
   Pill,
+  SalaryInput,
   StepProgress,
   TextLink,
 } from '../../components/ui';
@@ -45,17 +49,17 @@ const STEP_META = [
   {
     label: 'Tu PYME',
     title: 'Partamos por tu PYME',
-    subtitle: 'Cuéntanos quién eres y dónde están. Estos datos ayudan a evaluar cercanía y cultura de trabajo.',
+    subtitle: 'Cuéntanos quién eres, dónde están y cómo te contactan directo. Así el talento puede escribirte por WhatsApp o correo sin postulaciones.',
   },
   {
     label: 'La necesidad',
     title: '¿Qué necesitas resolver?',
-    subtitle: 'Describe el puesto y el problema real. Menciona herramientas si aplica: el motor detecta habilidades aunque no las marques.',
+    subtitle: 'Describe el puesto y el problema real. No hace falta exigir título ni práctica: el motor prioriza habilidades y evidencia. Menciona herramientas si aplica: las detectamos aunque no las marques.',
   },
   {
     label: 'Condiciones y sello',
     title: '¿Qué ofreces y cómo se trabaja aquí?',
-    subtitle: 'Modalidad, jornada, renta y lo que caracteriza a tu PYME. Con esto completamos el match.',
+    subtitle: 'Modalidad, jornada, renta flexible y lo que caracteriza a tu PYME. Con esto completamos el match.',
   },
 ];
 
@@ -63,10 +67,14 @@ interface FormErrors {
   name?: string;
   sector?: string;
   comuna?: string;
+  whatsapp?: string;
+  email?: string;
+  contact?: string;
   roleTitle?: string;
   area?: string;
   needDescription?: string;
   skills?: string;
+  salary?: string;
   offers?: string;
 }
 
@@ -87,6 +95,8 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
   const [size, setSize] = useState<CompanySize>(initialProfile?.size ?? 'Pequeña');
   const [comuna, setComuna] = useState(initialProfile?.comuna ?? '');
   const [contactName, setContactName] = useState(initialProfile?.contactName ?? '');
+  const [whatsapp, setWhatsapp] = useState(initialProfile?.whatsapp ?? '');
+  const [email, setEmail] = useState(initialProfile?.email ?? '');
 
   const [roleTitle, setRoleTitle] = useState(initialProfile?.roleTitle ?? '');
   const [area, setArea] = useState(initialProfile?.area ?? '');
@@ -99,7 +109,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
 
   const [modality, setModality] = useState<Modality>(initialProfile?.modality ?? 'Híbrido');
   const [journey, setJourney] = useState<Journey>(initialProfile?.journey ?? 'Full-time');
-  const [salary, setSalary] = useState(initialProfile?.salary ?? 700000);
+  const [salary, setSalary] = useState(initialProfile?.salary ?? DEFAULT_COMPANY_SALARY);
   const [vacancies, setVacancies] = useState(initialProfile?.vacancies ?? 1);
   const [offers, setOffers] = useState<string[]>(initialProfile?.offers ?? []);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -171,6 +181,15 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
       if (name.trim().length < 2) nextErrors.name = 'Escribe el nombre de tu PYME.';
       if (!sector) nextErrors.sector = 'Elige el rubro o sector.';
       if (!comuna) nextErrors.comuna = 'Elige la comuna donde está tu PYME.';
+      if (whatsapp.trim() && !isValidWhatsapp(whatsapp)) {
+        nextErrors.whatsapp = 'Ingresa un WhatsApp válido con código de país (entre 8 y 15 dígitos, ej: +56 9 1234 5678).';
+      }
+      if (email.trim() && !isValidEmail(email)) {
+        nextErrors.email = 'Ingresa un correo válido, ej: contacto@tupyme.cl.';
+      }
+      if (!whatsapp.trim() && !email.trim()) {
+        nextErrors.contact = 'Agrega al menos un medio de contacto directo: WhatsApp o correo.';
+      }
     }
     if (stepIndex === 1) {
       if (roleTitle.trim().length < 3) nextErrors.roleTitle = 'Escribe el nombre del puesto o rol (mínimo 3 caracteres).';
@@ -179,6 +198,9 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
       if (selectedSkills.length < 2) nextErrors.skills = 'Marca al menos 2 habilidades requeridas.';
     }
     if (stepIndex === 2) {
+      if (!salary || salary < SALARY_BOUNDS.min || salary > SALARY_BOUNDS.max) {
+        nextErrors.salary = `Ingresa una renta ofrecida entre ${formatCLP(SALARY_BOUNDS.min)} y ${formatCLP(SALARY_BOUNDS.max)}. Puedes usar cualquier monto líquido mensual.`;
+      }
       if (offers.length === 0) nextErrors.offers = 'Elige al menos 1 sello o beneficio de tu PYME.';
     }
     setErrors(nextErrors);
@@ -195,6 +217,8 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
       size,
       comuna,
       contactName: contactName.trim(),
+      whatsapp: whatsapp.trim(),
+      email: email.trim(),
       roleTitle: roleTitle.trim(),
       area,
       needDescription: needDescription.trim(),
@@ -236,6 +260,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
   };
 
   const meta = STEP_META[step];
+  const contactMethod = whatsapp.trim() && email.trim() ? 'WhatsApp + correo' : whatsapp.trim() ? 'WhatsApp' : email.trim() ? 'Correo' : 'Pendiente';
 
   return (
     <View style={{ width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center', paddingHorizontal: gutter }}>
@@ -251,7 +276,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
         subtitle={
           initialProfile
             ? 'Cambia lo que necesites. Al guardar, el motor vuelve a cruzar tu necesidad con los perfiles disponibles.'
-            : 'Completa la ficha en 3 pasos. Te mostraremos talento joven rankeado por afinidad, con evidencia y explicación.'
+            : 'Completa la ficha en 3 pasos. Te mostraremos talento joven rankeado por afinidad y podrás hablar directo por WhatsApp o correo, sin postulaciones.'
         }
         right={<Pill label="Ficha local · sin registro" tone="outline" icon="shield" size="md" />}
       />
@@ -351,6 +376,48 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
                     />
                   </Field>
                 </View>
+
+                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+                  <Field label="WhatsApp de contacto" hint="opcional · con código de país" error={errors.whatsapp} style={{ flex: 1 }}>
+                    <Input
+                      value={whatsapp}
+                      onChangeText={(text) => {
+                        setWhatsapp(text);
+                        clearError('whatsapp');
+                        clearError('contact');
+                      }}
+                      placeholder="Ej: +56 9 1234 5678"
+                      keyboardType="phone-pad"
+                      maxLength={24}
+                      invalid={Boolean(errors.whatsapp || errors.contact)}
+                      accessibilityLabel="WhatsApp de contacto de la PYME"
+                    />
+                  </Field>
+                  <Field label="Correo de contacto" hint="opcional · si no usan WhatsApp" error={errors.email} style={{ flex: 1 }}>
+                    <Input
+                      value={email}
+                      onChangeText={(text) => {
+                        setEmail(text);
+                        clearError('email');
+                        clearError('contact');
+                      }}
+                      placeholder="Ej: contacto@tupyme.cl"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      maxLength={80}
+                      invalid={Boolean(errors.email || errors.contact)}
+                      accessibilityLabel="Correo de contacto de la PYME"
+                    />
+                  </Field>
+                </View>
+                {errors.contact ? (
+                  <Notice tone="danger" title="Agrega un medio de contacto">
+                    {errors.contact}
+                  </Notice>
+                ) : null}
+                <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
+                  El talento usará este WhatsApp o correo para hablar directo contigo. En esta demo son datos de ejemplo; no uses datos reales.
+                </AppText>
 
                 <Field label="Rubro o sector" required error={errors.sector}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -544,17 +611,27 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
                       />
                     </View>
                     <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
-                      Habilidades del catálogo: {selectedCatalogCount}. Las personalizadas se comparan con las habilidades y logros del talento.
+                      Habilidades del catálogo: {selectedCatalogCount}. Las personalizadas también se cruzan con las habilidades y la evidencia del talento, sin exigir título ni práctica.
                     </AppText>
                   </View>
                 </Field>
 
-                <Field label="Experiencia requerida" hint="piensa en primer empleo">
+                <Field label="Experiencia que realmente necesitas" hint="sin título obligatorio · prioriza potencial">
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {EXPERIENCE_LEVELS.map((item) => (
-                      <OptionCard key={item} label={item} accent="coral" selected={experience === item} onPress={() => setExperience(item)} />
+                      <OptionCard
+                        key={item}
+                        label={item}
+                        description={EXPERIENCE_LEVEL_DESCRIPTIONS[item]}
+                        accent="coral"
+                        selected={experience === item}
+                        onPress={() => setExperience(item)}
+                      />
                     ))}
                   </View>
+                  <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
+                    Las personas sin título ni práctica también pueden tener habilidades y evidencia. Si tu necesidad no exige experiencia formal, elige «Sin experiencia previa» y te mostraremos más talento con potencial.
+                  </AppText>
                 </Field>
               </>
             ) : null}
@@ -579,12 +656,28 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
                 </View>
 
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 18 }}>
-                  <Field label="Renta ofrecida" hint={`${formatCLP(salary)} líquidos al mes`} style={{ flex: 1.4 }}>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                      {SALARY_OPTIONS_COMPANY.map((value) => (
-                        <Chip key={value} label={shortCLP(value)} accent="coral" selected={salary === value} onPress={() => setSalary(value)} />
-                      ))}
-                    </View>
+                  <Field
+                    label="Renta ofrecida"
+                    hint="monto líquido mensual · flexible"
+                    error={errors.salary}
+                    style={{ flex: 1.4 }}
+                  >
+                    <SalaryInput
+                      value={salary}
+                      onChange={(value) => {
+                        setSalary(value);
+                        clearError('salary');
+                      }}
+                      accent="coral"
+                      min={SALARY_BOUNDS.min}
+                      max={SALARY_BOUNDS.max}
+                      step={SALARY_BOUNDS.step}
+                      invalid={Boolean(errors.salary)}
+                      accessibilityLabel="Renta ofrecida mensual en pesos chilenos"
+                    />
+                    <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
+                      Escribe el monto real o ajústalo con − / +. No usamos rangos cerrados: el motor compara tu oferta con la renta objetivo de cada persona.
+                    </AppText>
                   </Field>
                   <Field label="Vacantes disponibles" style={{ flex: 0.8 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
@@ -679,6 +772,12 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
                 accent="coral"
               />
               <SummaryRow
+                label="Contacto directo"
+                value={contactMethod}
+                done={Boolean(whatsapp.trim() || email.trim())}
+                accent="coral"
+              />
+              <SummaryRow
                 label="Necesidad descrita"
                 value={roleTitle.trim().length >= 3 && needDescription.trim().length >= 25 ? 'Lista' : 'Pendiente'}
                 done={roleTitle.trim().length >= 3 && needDescription.trim().length >= 25}
@@ -693,7 +792,13 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
               <SummaryRow label="Sello y condiciones" value={`${offers.length}/${MAX_OFFERS}`} done={offers.length > 0} accent="coral" />
               <SummaryRow
                 label="Experiencia requerida"
-                value={experience === 'Sin experiencia previa' ? 'Sin previa' : experience === 'Práctica o proyecto' ? 'Práctica' : 'Hasta 1 año'}
+                value={
+                  experience === 'Sin experiencia previa'
+                    ? 'Sin previa'
+                    : experience === 'Proyectos o autoaprendizaje'
+                      ? 'Proyectos'
+                      : 'Hasta 1 año'
+                }
                 done
                 accent="coral"
               />
@@ -712,7 +817,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
             </View>
             <TipRow text="Describe el problema real, no solo el cargo: «reducir tiempos de despacho» orienta mejor el match." />
             <TipRow text="Marca las habilidades clave y menciona herramientas en la descripción: el motor las detecta." />
-            <TipRow text="Declara tus sellos con honestidad: mentoría, flexibilidad o estabilidad pesan en la afinidad." />
+            <TipRow text="No exijas título ni práctica si el puesto no lo necesita: las personas sin experiencia formal también pueden tener evidencia y potencial." />
           </Card>
 
           <Card style={{ padding: 18, gap: 8, backgroundColor: colors.surfaceAlt }}>
@@ -723,7 +828,7 @@ export function CompanyForm({ initialProfile, onSaved, onCancel, onStepChange }:
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted }}>
-              No hay cuentas ni servidores. Puedes editar la necesidad o borrar los datos locales cuando quieras.
+              No hay cuentas ni servidores. Tu WhatsApp y correo se usan para que el talento te escriba directo. Puedes editar la necesidad o borrar los datos locales cuando quieras.
             </AppText>
           </Card>
         </View>

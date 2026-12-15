@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
@@ -6,11 +6,19 @@ import { colors, fonts, layout, radii } from '../../theme';
 import { useResponsive } from '../../hooks/useResponsive';
 import { getCompaniesForTalent, useApp } from '../../state/AppContext';
 import { PageHeader } from '../../components/PageHeader';
+import { ContactModal } from '../../components/ContactModal';
 import { CompanyMatchCard } from './CompanyMatchCard';
 import { rankCompaniesForTalent } from '../../lib/matching';
 import { skillLabel } from '../../data/catalog';
 import { formatCLP, pluralize, timeAgoShort } from '../../lib/format';
-import type { CompanyMatch, Connection, TalentProfile } from '../../types';
+import {
+  buildContactSubject,
+  buildMailtoUrl,
+  buildTalentMessage,
+  buildWhatsAppUrl,
+  openExternalLink,
+} from '../../lib/contact';
+import type { CompanyMatch, Connection, ContactPayload, TalentProfile } from '../../types';
 import {
   AppText,
   Button,
@@ -38,27 +46,15 @@ interface ConnectionMeta {
 }
 
 function connectionMeta(connection: Connection): ConnectionMeta {
-  if (connection.initiatedBy === 'talento') {
-    if (connection.status === 'postulado') {
-      return { label: 'En revisión', tone: 'warning', icon: 'clock', color: colors.amber, bg: colors.amberSoft };
-    }
-    if (connection.status === 'match') {
-      return { label: '¡Quieren conversar!', tone: 'success', icon: 'message-circle', color: colors.success, bg: colors.successSoft };
-    }
-    if (connection.status === 'cerrado') {
-      return { label: 'Sin interés', tone: 'neutral', icon: 'x', color: colors.muted, bg: colors.bgAlt };
-    }
-  }
-  if (connection.status === 'invitado') {
-    return { label: 'Invitación recibida', tone: 'coral', icon: 'mail', color: colors.coralDark, bg: colors.coralSoft };
-  }
-  if (connection.status === 'match') {
-    return { label: 'Conexión activa', tone: 'success', icon: 'check-circle', color: colors.success, bg: colors.successSoft };
-  }
-  if (connection.status === 'cerrado') {
-    return { label: 'Sin interés', tone: 'neutral', icon: 'x', color: colors.muted, bg: colors.bgAlt };
-  }
-  return { label: 'En revisión', tone: 'warning', icon: 'clock', color: colors.amber, bg: colors.amberSoft };
+  const isWhatsApp = connection.channel === 'WhatsApp';
+  const mine = connection.lastContactBy === 'talento';
+  return {
+    label: mine ? `Contactaste por ${connection.channel}` : `Te escribió por ${connection.channel}`,
+    tone: 'success',
+    icon: isWhatsApp ? 'message-circle' : 'mail',
+    color: colors.success,
+    bg: colors.successSoft,
+  };
 }
 
 export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps) {
@@ -67,9 +63,9 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
     talentProfile,
     companyProfile,
     connections,
-    applyToCompany,
-    respondToInvitation,
+    contactCompany,
   } = useApp();
+  const [contactItem, setContactItem] = useState<CompanyMatch | null>(null);
 
   const companies = useMemo(() => getCompaniesForTalent(companyProfile), [companyProfile]);
   const ranked = useMemo(
@@ -97,8 +93,32 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
 
   const allSkills = [...profile.skills.map((id) => skillLabel(id)), ...profile.customSkills];
 
-  const handleApply = (item: CompanyMatch) => {
-    applyToCompany(item.company, item.match.score);
+  const contactSuggestedMessage = contactItem
+    ? buildTalentMessage({
+        contactName: contactItem.company.contactName,
+        companyName: contactItem.company.name,
+        roleTitle: contactItem.company.roleTitle,
+        matchedSkills: contactItem.match.matchedSkills,
+        topAchievementTitle: contactItem.match.topAchievement?.title,
+      })
+    : '';
+
+  const handleConfirmContact = (payload: ContactPayload) => {
+    if (!contactItem) return;
+    const { company, match } = contactItem;
+    contactCompany(company, { ...payload, score: match.score });
+    const subject = buildContactSubject({
+      side: 'talent',
+      fromName: profile.name,
+      roleTitle: company.roleTitle,
+      companyName: company.name,
+    });
+    const url =
+      payload.channel === 'WhatsApp'
+        ? buildWhatsAppUrl(company.whatsapp, payload.message)
+        : buildMailtoUrl(company.email, subject, payload.message);
+    setContactItem(null);
+    void openExternalLink(url);
   };
 
   return (
@@ -108,7 +128,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
         eyebrow="SOY TALENTO · MIS MATCHES"
         icon="target"
         title={`Hola, ${firstName}. Estos son tus matches.`}
-        subtitle="Ordenados por afinidad real con tu perfil. Cada tarjeta te cuenta por qué encajas y qué puedes reforzar."
+        subtitle="Ordenados por afinidad real con tu perfil. Cada tarjeta te cuenta por qué encajas y puedes hablar directo por WhatsApp o correo, sin postulaciones."
         right={
           <Button
             label="Editar mi perfil"
@@ -171,9 +191,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               isOwnCompany={companyProfile?.id === item.company.id}
               connection={connectionFor(item.company.id)}
               defaultExpanded={index === 0}
-              onApply={handleApply}
-              onAcceptInvitation={(connectionId) => respondToInvitation(connectionId, true)}
-              onDeclineInvitation={(connectionId) => respondToInvitation(connectionId, false)}
+              onContact={setContactItem}
             />
           ))}
         </View>
@@ -199,7 +217,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               <Pill label={profile.comuna} icon="map-pin" />
               <Pill label={profile.modality} icon="wifi" />
               <Pill label={profile.journey} icon="clock" />
-              <Pill label={formatCLP(profile.expectedSalary)} icon="dollar-sign" />
+              <Pill label={`Objetivo ${formatCLP(profile.expectedSalary)}`} icon="dollar-sign" />
             </View>
             <Divider />
             <View style={{ gap: 6 }}>
@@ -218,9 +236,22 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               </View>
             </View>
             <View style={{ gap: 3 }}>
-              <AppText variant="tiny">LOGROS</AppText>
+              <AppText variant="tiny">EVIDENCIA</AppText>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-                {profile.achievements.length} {pluralize(profile.achievements.length, 'logro con evidencia', 'logros con evidencia')} · Intereses: {profile.interests.join(', ')}
+                {profile.achievements.length === 0
+                  ? 'Sin logros por ahora (opcional)'
+                  : `${profile.achievements.length} ${pluralize(profile.achievements.length, 'logro con evidencia', 'logros con evidencia')}`}
+                {' · '}Intereses: {profile.interests.join(', ')}
+              </AppText>
+            </View>
+            <View style={{ gap: 3 }}>
+              <AppText variant="tiny">TU CONTACTO DIRECTO</AppText>
+              <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
+                {profile.whatsapp || profile.email
+                  ? [profile.whatsapp ? `WhatsApp ${profile.whatsapp}` : '', profile.email ? `correo ${profile.email}` : '']
+                      .filter(Boolean)
+                      .join(' · ')
+                  : 'Agrega WhatsApp o correo en tu perfil para que te escriban directo.'}
               </AppText>
             </View>
             {profile.isExample ? <Pill label="Perfil de ejemplo" tone="lime" icon="zap" /> : null}
@@ -238,7 +269,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
                   Todavía no tienes conexiones.
                 </AppText>
                 <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.muted }}>
-                  Postula a una PYME con «Me interesa» o acepta una invitación. Acá verás cómo avanza cada conversación.
+                  Habla directo con una PYME por WhatsApp o correo con «Hablar directo». Cada mensaje que envíes o recibas quedará registrado acá, sin postulaciones.
                 </AppText>
               </View>
             ) : (
@@ -261,12 +292,30 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-              Cuando una PYME revisa tu postulación o te invita, la conexión aparece en ambos lados. Prueba el flujo completo.
+              Cuando una PYME te escribe o tú la contactas por WhatsApp o correo, el contacto queda registrado en ambos lados. Sin postulaciones ni esperas: coordinan directo.
             </AppText>
             <Button label="Probar lado PYME" icon="arrow-right" variant="dark" size="sm" onPress={onNavigateCompany} style={{ alignSelf: 'flex-start' }} />
           </Card>
         </View>
       </View>
+
+      <ContactModal
+        visible={Boolean(contactItem)}
+        side="talent"
+        recipientName={contactItem?.company.name ?? ''}
+        recipientContext={
+          contactItem
+            ? `${contactItem.company.roleTitle} · ${contactItem.company.sector} · ${contactItem.company.comuna}`
+            : ''
+        }
+        contact={{
+          whatsapp: contactItem?.company.whatsapp ?? '',
+          email: contactItem?.company.email ?? '',
+        }}
+        suggestedMessage={contactSuggestedMessage}
+        onClose={() => setContactItem(null)}
+        onConfirm={handleConfirmContact}
+      />
     </View>
   );
 }
@@ -311,9 +360,12 @@ function ConnectionRow({ connection }: { connection: Connection }) {
           <Pill label={meta.label} tone={meta.tone} icon={meta.icon} />
           <AppText style={{ fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.muted }}>{timeAgoShort(connection.createdAt)}</AppText>
         </View>
-        {connection.initiatedBy === 'empresa' && connection.status === 'invitado' ? (
-          <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.coralDark, marginTop: 2 }}>
-            Acéptala o recházala desde la tarjeta de la PYME.
+        {connection.message ? (
+          <AppText
+            style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, marginTop: 2 }}
+            numberOfLines={2}
+          >
+            «{connection.message}»
           </AppText>
         ) : null}
       </View>

@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SYNTHETIC_COMPANIES, SYNTHETIC_TALENTS } from '../data/synthetic';
-import type { CompanyProfile, Connection, TalentProfile } from '../types';
+import type { CompanyProfile, Connection, ContactPayload, TalentProfile } from '../types';
 
 const STORAGE_KEY = 'primerpega:state:v1';
 
@@ -16,10 +16,8 @@ interface AppContextValue extends PersistentState {
   hydrated: boolean;
   saveTalentProfile: (profile: TalentProfile) => void;
   saveCompanyProfile: (profile: CompanyProfile) => void;
-  applyToCompany: (company: CompanyProfile, score: number) => void;
-  inviteCandidate: (company: CompanyProfile, candidate: TalentProfile, score: number) => void;
-  respondToApplication: (connectionId: string, accept: boolean) => void;
-  respondToInvitation: (connectionId: string, accept: boolean) => void;
+  contactCompany: (company: CompanyProfile, payload: ContactPayload & { score: number }) => void;
+  contactCandidate: (company: CompanyProfile, candidate: TalentProfile, payload: ContactPayload & { score: number }) => void;
   resetAll: () => Promise<void>;
 }
 
@@ -27,6 +25,65 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 function newId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+}
+
+function normalizeTalent(raw: TalentProfile): TalentProfile {
+  return {
+    ...raw,
+    whatsapp: typeof raw.whatsapp === 'string' ? raw.whatsapp : '',
+    email: typeof raw.email === 'string' ? raw.email : '',
+    customSkills: raw.customSkills ?? [],
+    achievements: raw.achievements ?? [],
+  };
+}
+
+function normalizeCompany(raw: CompanyProfile): CompanyProfile {
+  return {
+    ...raw,
+    whatsapp: typeof raw.whatsapp === 'string' ? raw.whatsapp : '',
+    email: typeof raw.email === 'string' ? raw.email : '',
+    customSkills: raw.customSkills ?? [],
+    offers: raw.offers ?? [],
+  };
+}
+
+function normalizeConnection(raw: unknown): Connection | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidate = raw as Partial<Connection>;
+  if (candidate.channel !== 'WhatsApp' && candidate.channel !== 'Correo') return null;
+  if (!candidate.id || !candidate.companyId || !candidate.candidateId) return null;
+  if (candidate.initiatedBy !== 'talento' && candidate.initiatedBy !== 'empresa') return null;
+  return {
+    id: candidate.id,
+    companyId: candidate.companyId,
+    companyName: candidate.companyName ?? '',
+    roleTitle: candidate.roleTitle ?? '',
+    candidateId: candidate.candidateId,
+    candidateName: candidate.candidateName ?? '',
+    initiatedBy: candidate.initiatedBy,
+    lastContactBy: candidate.lastContactBy ?? candidate.initiatedBy,
+    channel: candidate.channel,
+    contactValue: candidate.contactValue ?? '',
+    message: candidate.message ?? '',
+    score: typeof candidate.score === 'number' ? candidate.score : 0,
+    createdAt: candidate.createdAt ?? new Date().toISOString(),
+  };
+}
+
+function upsertConnection(previous: Connection[], next: Connection): Connection[] {
+  const index = previous.findIndex(
+    (connection) => connection.companyId === next.companyId && connection.candidateId === next.candidateId,
+  );
+  if (index === -1) return [next, ...previous];
+  const updated = {
+    ...next,
+    id: previous[index].id,
+    initiatedBy: previous[index].initiatedBy,
+    lastContactBy: next.lastContactBy,
+  };
+  const copy = [...previous];
+  copy[index] = updated;
+  return copy;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -42,9 +99,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw && active) {
           const parsed = JSON.parse(raw) as Partial<PersistentState>;
-          if (parsed.talentProfile) setTalentProfile(parsed.talentProfile);
-          if (parsed.companyProfile) setCompanyProfile(parsed.companyProfile);
-          if (Array.isArray(parsed.connections)) setConnections(parsed.connections);
+          if (parsed.talentProfile) setTalentProfile(normalizeTalent(parsed.talentProfile));
+          if (parsed.companyProfile) setCompanyProfile(normalizeCompany(parsed.companyProfile));
+          if (Array.isArray(parsed.connections)) {
+            setConnections(parsed.connections.map(normalizeConnection).filter((item): item is Connection => item !== null));
+          }
         }
       } catch {
         // Si el almacenamiento local falla, la demo sigue funcionando en memoria.
@@ -73,76 +132,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCompanyProfile(profile);
   }, []);
 
-  const applyToCompany = useCallback(
-    (company: CompanyProfile, score: number) => {
+  const contactCompany = useCallback(
+    (company: CompanyProfile, payload: ContactPayload & { score: number }) => {
       if (!talentProfile) return;
-      setConnections((previous) => {
-        const exists = previous.some(
-          (connection) => connection.companyId === company.id && connection.candidateId === talentProfile.id,
-        );
-        if (exists) return previous;
-        const connection: Connection = {
-          id: newId('conn'),
-          companyId: company.id,
-          companyName: company.name,
-          roleTitle: company.roleTitle,
-          candidateId: talentProfile.id,
-          candidateName: talentProfile.name,
-          initiatedBy: 'talento',
-          status: 'postulado',
-          score,
-          createdAt: new Date().toISOString(),
-        };
-        return [connection, ...previous];
-      });
+      const contactValue = payload.channel === 'WhatsApp' ? company.whatsapp : company.email;
+      const connection: Connection = {
+        id: newId('conn'),
+        companyId: company.id,
+        companyName: company.name,
+        roleTitle: company.roleTitle,
+        candidateId: talentProfile.id,
+        candidateName: talentProfile.name,
+        initiatedBy: 'talento',
+        lastContactBy: 'talento',
+        channel: payload.channel,
+        contactValue,
+        message: payload.message,
+        score: payload.score,
+        createdAt: new Date().toISOString(),
+      };
+      setConnections((previous) => upsertConnection(previous, connection));
     },
     [talentProfile],
   );
 
-  const inviteCandidate = useCallback(
-    (company: CompanyProfile, candidate: TalentProfile, score: number) => {
-      setConnections((previous) => {
-        const exists = previous.some(
-          (connection) => connection.companyId === company.id && connection.candidateId === candidate.id,
-        );
-        if (exists) return previous;
-        const connection: Connection = {
-          id: newId('conn'),
-          companyId: company.id,
-          companyName: company.name,
-          roleTitle: company.roleTitle,
-          candidateId: candidate.id,
-          candidateName: candidate.name,
-          initiatedBy: 'empresa',
-          status: 'invitado',
-          score,
-          createdAt: new Date().toISOString(),
-        };
-        return [connection, ...previous];
-      });
+  const contactCandidate = useCallback(
+    (company: CompanyProfile, candidate: TalentProfile, payload: ContactPayload & { score: number }) => {
+      const contactValue = payload.channel === 'WhatsApp' ? candidate.whatsapp : candidate.email;
+      const connection: Connection = {
+        id: newId('conn'),
+        companyId: company.id,
+        companyName: company.name,
+        roleTitle: company.roleTitle,
+        candidateId: candidate.id,
+        candidateName: candidate.name,
+        initiatedBy: 'empresa',
+        lastContactBy: 'empresa',
+        channel: payload.channel,
+        contactValue,
+        message: payload.message,
+        score: payload.score,
+        createdAt: new Date().toISOString(),
+      };
+      setConnections((previous) => upsertConnection(previous, connection));
     },
     [],
   );
-
-  const respondToApplication = useCallback((connectionId: string, accept: boolean) => {
-    setConnections((previous) =>
-      previous.map((connection) =>
-        connection.id === connectionId && connection.status === 'postulado'
-          ? { ...connection, status: accept ? 'match' : 'cerrado' }
-          : connection,
-      ),
-    );
-  }, []);
-
-  const respondToInvitation = useCallback((connectionId: string, accept: boolean) => {
-    setConnections((previous) =>
-      previous.map((connection) =>
-        connection.id === connectionId && connection.status === 'invitado'
-          ? { ...connection, status: accept ? 'match' : 'cerrado' }
-          : connection,
-      ),
-    );
-  }, []);
 
   const resetAll = useCallback(async () => {
     setTalentProfile(null);
@@ -163,10 +198,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       connections,
       saveTalentProfile,
       saveCompanyProfile,
-      applyToCompany,
-      inviteCandidate,
-      respondToApplication,
-      respondToInvitation,
+      contactCompany,
+      contactCandidate,
       resetAll,
     }),
     [
@@ -176,10 +209,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       connections,
       saveTalentProfile,
       saveCompanyProfile,
-      applyToCompany,
-      inviteCandidate,
-      respondToApplication,
-      respondToInvitation,
+      contactCompany,
+      contactCandidate,
       resetAll,
     ],
   );

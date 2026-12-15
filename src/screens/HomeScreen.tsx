@@ -41,13 +41,13 @@ const WEIGHTS = [
     label: 'Logros y evidencia',
     value: 20,
     color: colors.coral,
-    description: 'Qué tan concreto, medible y relevante es lo que la persona ha hecho.',
+    description: 'Qué tan concreto, medible y relevante es lo que la persona ha hecho, venga de un título, un proyecto propio o un pololo.',
   },
   {
     label: 'Condiciones',
     value: 20,
     color: '#9CCBF5',
-    description: 'Modalidad, comuna, jornada, disponibilidad y expectativa de renta.',
+    description: 'Modalidad, comuna, jornada, disponibilidad y renta objetivo flexible.',
   },
   {
     label: 'Intereses y cultura',
@@ -61,7 +61,7 @@ const STEPS = [
   {
     number: '01',
     title: 'Cada lado cuenta lo suyo',
-    body: 'El talento registra habilidades, intereses y logros concretos. La PYME describe su necesidad, condiciones y sello.',
+    body: 'El talento registra sus habilidades, intereses y evidencia (con o sin título). La PYME describe su necesidad, condiciones y sello.',
   },
   {
     number: '02',
@@ -70,8 +70,8 @@ const STEPS = [
   },
   {
     number: '03',
-    title: 'La conexión se activa',
-    body: 'Ambos ven sus mejores matches, postulan o invitan y responden. El interés queda visible en los dos lados.',
+    title: 'La conversación es directa',
+    body: 'Ambos ven sus mejores matches y se escriben directo por WhatsApp o correo. Sin postulaciones ni esperas: el contacto queda visible en los dos lados.',
   },
 ];
 
@@ -93,11 +93,11 @@ const PORTALS: {
     key: 'talent',
     eyebrow: 'PARA JÓVENES',
     title: 'Busco mi primera pega',
-    body: 'Tus habilidades y logros son tu carta de presentación. Cuéntalos una vez y deja que los datos hablen por ti.',
+    body: 'No necesitas título ni práctica: tus habilidades y lo que ya has hecho son tu carta de presentación. Cuéntalo una vez y deja que los datos hablen por ti.',
     bullets: [
-      'Declara tus habilidades y tus logros: proyectos, prácticas, emprendimientos o voluntariados.',
+      'Declara tus habilidades y tu evidencia: proyectos propios, autoaprendizaje, pololos, voluntariados o prácticas.',
       'Recibe PYMES ordenadas por afinidad real, no por quién tiene más contactos.',
-      'Entiende por qué encajas, qué te falta reforzar y postula en un toque.',
+      'Define tu renta objetivo con el monto que quieras y habla directo por WhatsApp o correo, sin postulaciones.',
     ],
     cta: 'Explorar como talento',
     icon: 'user',
@@ -114,8 +114,8 @@ const PORTALS: {
     body: 'Describe qué necesitas resolver y cómo es tu equipo. Te mostramos los perfiles que mejor calzan, con evidencia.',
     bullets: [
       'Registra tu necesidad, habilidades requeridas, condiciones y lo que ofrece tu PYME.',
-      'Ve candidatos rankeados con evidencia concreta: logros, habilidades y brechas.',
-      'Invita a conversar y recibe postulaciones, sin filtrar currículums a ciegas.',
+      'Ve candidatos rankeados con evidencia concreta, sin exigir título ni práctica.',
+      'Ofrece una renta flexible y habla directo con candidatos por WhatsApp o correo, sin filtrar currículums a ciegas.',
     ],
     cta: 'Explorar como PYME',
     icon: 'briefcase',
@@ -177,7 +177,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </AppText>
 
             <AppText style={{ fontFamily: fonts.body, fontSize: isMobile ? 15.5 : 17, lineHeight: isMobile ? 25 : 28, color: colors.inkSoft, maxWidth: 560 }}>
-              PrimerPega cruza lo que sabes hacer con lo que una PYME realmente necesita. Sin experiencia previa y sin cajas negras: ves tu match y por qué se produjo.
+              No necesitas título ni práctica: PrimerPega cruza lo que sabes hacer con lo que una PYME realmente necesita. Sin cajas negras: ves tu match y por qué se produjo.
             </AppText>
 
             <View style={{ flexDirection: isMobile ? 'column' : 'row', gap: 10, alignItems: isMobile ? 'stretch' : 'center', marginTop: 2 }}>
@@ -252,7 +252,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             isMobile={isMobile}
             eyebrow="CÓMO FUNCIONA"
             title="Tres pasos. Cero letra chica."
-            subtitle="Un flujo simple para probar en vivo de punta a punta: perfil, match y conexión."
+            subtitle="Un flujo simple para probar en vivo de punta a punta: perfil, match y contacto directo."
           />
           <View style={{ flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 18 : 22, marginTop: 28 }}>
             {STEPS.map((step, index) => (
@@ -298,7 +298,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               Nada de cajas negras. Cada match tiene una explicación.
             </AppText>
             <AppText style={{ fontFamily: fonts.body, fontSize: 15.5, lineHeight: 25, color: '#C9D8D1', maxWidth: 500 }}>
-              Usamos análisis de texto en español y un scoring ponderado para cruzar la necesidad de la PYME con las habilidades y logros del talento. Sin IA generativa, sin APIs externas y sin enviar datos a la nube.
+              Usamos análisis de texto en español y un scoring ponderado para cruzar la necesidad de la PYME con las habilidades y la evidencia del talento, sin importar si viene de un título, un proyecto propio o un trabajo informal. Sin IA generativa, sin APIs externas y sin enviar datos a la nube.
             </AppText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
               <DarkTag icon="file-text" label="Análisis de texto local" />
@@ -362,7 +362,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   Un prototipo honesto: datos ficticios, decisiones explicables.
                 </AppText>
                 <AppText variant="body" color={colors.inkSoft} style={{ fontSize: 15, lineHeight: 24 }}>
-                  No prometemos contrataciones automáticas. Facilitamos el primer filtro: que una PYME vea evidencia concreta y que un joven entienda por qué encaja y qué puede reforzar.
+                  No prometemos contrataciones automáticas. Facilitamos el primer filtro: que una PYME vea evidencia concreta y que una persona que busca su primer empleo —con o sin título o práctica— entienda por qué encaja y qué puede reforzar.
                 </AppText>
               </View>
               <View style={{ flex: 1, gap: 14 }}>
@@ -500,7 +500,7 @@ function HeroPreview({ isMobile, isDesktop }: { isMobile: boolean; isDesktop: bo
         <>
           <View style={[styles.floatingBadge, { top: -12, right: -8, transform: [{ rotate: '3deg' }], backgroundColor: colors.ink, borderColor: colors.ink }]}>
             <Feather name="check-circle" size={14} color={colors.lime} />
-            <AppText style={{ fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: colors.surface }}>Sin experiencia previa</AppText>
+            <AppText style={{ fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: colors.surface }}>Sin título ni práctica</AppText>
           </View>
           <View style={[styles.floatingBadge, { bottom: -14, left: -18, transform: [{ rotate: '-2deg' }], backgroundColor: colors.surface, borderColor: colors.line }]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.coralSoft, alignItems: 'center', justifyContent: 'center' }}>

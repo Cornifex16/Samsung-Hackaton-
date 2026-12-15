@@ -55,7 +55,7 @@ const STOPWORDS = new Set([
 ]);
 
 const ACTION_VERBS =
-  /\b(constru|logr|desarroll|cre|disen|implement|automatiz|coordin|gestion|analic|analiz|mejor|reduj|reduje|aument|organic|lider|propuse|registr|digitalic|clasif|document|mantuve|complete|apoye|di soporte|entrene|produje|maquete|prototipe|cree|arme|subi|pase|alcanc|evite)\w*/;
+  /\b(constru|logr|desarroll|cre|disen|implement|automatiz|coordin|gestion|analic|analiz|mejor|reduj|reduje|aument|organic|lider|propuse|registr|digitalic|clasif|document|mantuve|complete|apoye|ayude|cuide|cuido|ensene|colabore|participe|atiend|vendi|di soporte|entrene|produje|maquete|prototipe|cree|arme|subi|pase|alcanc|evite)\w*/;
 
 const RESULT_WORDS =
   /\b(resultado|impacto|ahorr|reduccion|reduj|reduje|redujimos|aument|mejor|eficiencia|ventas|crecimiento|precision|exito|superavit|visitantes|seguidores|horas|porcentaje|fondos|pedidos)\w*/;
@@ -200,6 +200,8 @@ function availabilityScore(availability: string): number {
 }
 
 function salaryCompatibility(salaryOffered: number, expected: number): number {
+  // Funciona con cualquier monto flexible (no hay rangos cerrados):
+  // si la oferta cubre la expectativa, compatibilidad total; si no, se evalúa la brecha relativa.
   if (expected <= salaryOffered) return 1;
   if (expected <= salaryOffered * 1.1) return 0.75;
   if (expected <= salaryOffered * 1.25) return 0.45;
@@ -222,11 +224,9 @@ function qualityOfAchievement(achievement: Achievement): number {
   if (/\d/.test(description)) quality += 0.2;
   if (ACTION_VERBS.test(description)) quality += 0.15;
   if (RESULT_WORDS.test(description)) quality += 0.15;
-  if (achievement.type === 'Proyecto académico' || achievement.type === 'Práctica o pasantía' || achievement.type === 'Trabajo informal') {
-    quality += 0.08;
-  } else {
-    quality += 0.04;
-  }
+  // Todos los tipos de evidencia pesan igual: autoaprendizaje, proyectos propios,
+  // trabajos informales, cuidados, voluntariados o experiencias formales.
+  quality += 0.08;
   return clamp01(quality);
 }
 
@@ -435,8 +435,8 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
     talentReasons.push(`Tu logro ${topTitle} es un buen punto de partida, aunque puedes hacerlo más específico con resultados y números.`);
     companyReasons.push(`${candidateFirst} tiene el logro ${topTitle}, aunque falta más detalle sobre su impacto.`);
   } else {
-    talentReasons.push(`Aún no agregas logros que respalden tus habilidades.`);
-    companyReasons.push(`${candidateFirst} no registra logros en su perfil.`);
+    talentReasons.push(`Aún no agregaste evidencia: no necesitas título ni práctica, pero sumar un proyecto, autoaprendizaje o trabajo previo mejora tu match.`);
+    companyReasons.push(`${candidateFirst} aún no registra logros; evalúa sus habilidades con una prueba práctica o una conversación.`);
   }
 
   const conditionReasonsTalent: string[] = [];
@@ -540,25 +540,25 @@ export function computeMatch(company: CompanyProfile, talent: TalentProfile): Ma
   let talentRecommendation: string;
   if (firstMissing) {
     talentRecommendation = topEvidenceTitle
-      ? `Postula destacando ${topEvidenceTitle} y refuerza ${firstMissing} antes de la entrevista.`
-      : `Postula y refuerza ${firstMissing} antes de la entrevista.`;
+      ? `Escribe directo por WhatsApp o correo destacando ${topEvidenceTitle} y refuerza ${firstMissing} antes de la conversación.`
+      : `Escribe directo por WhatsApp o correo y refuerza ${firstMissing} antes de la conversación.`;
   } else if (score >= 80) {
     talentRecommendation = topEvidenceTitle
-      ? `Postula ahora y lleva ${topEvidenceTitle} como tu mejor carta de presentación.`
-      : `Postula ahora: tu perfil calza muy bien con lo que busca ${company.name}.`;
+      ? `Escribe directo por WhatsApp o correo y lleva ${topEvidenceTitle} como tu mejor carta de presentación.`
+      : `Escribe directo por WhatsApp o correo: tu perfil calza muy bien con lo que busca ${company.name}.`;
   } else {
-    talentRecommendation = `Postula y conecta tus logros con la necesidad de ${company.name}.`;
+    talentRecommendation = `Escribe directo por WhatsApp o correo y conecta tus logros con la necesidad de ${company.name}.`;
   }
 
   let companyRecommendation: string;
   if (firstMissing) {
-    companyRecommendation = `Invita a ${candidateFirst} a una conversación y evalúa ${firstMissing} con un ejercicio práctico.`;
+    companyRecommendation = `Escribe a ${candidateFirst} por WhatsApp o correo para conversar y evalúa ${firstMissing} con un ejercicio práctico.`;
   } else if (score >= 80) {
     companyRecommendation = topAchievement
-      ? `Invita a ${candidateFirst} y pídele que cuente cómo logró ${topEvidenceTitle}.`
-      : `Invita a ${candidateFirst}: su perfil cubre las habilidades clave.`;
+      ? `Escribe a ${candidateFirst} por WhatsApp o correo y pídele que cuente cómo logró ${topEvidenceTitle}.`
+      : `Escribe a ${candidateFirst} por WhatsApp o correo: su perfil cubre las habilidades clave.`;
   } else {
-    companyRecommendation = `Invita a ${candidateFirst} si buscas alguien con evidencia en ${topEvidenceTitle ?? 'proyectos reales'}.`;
+    companyRecommendation = `Escribe a ${candidateFirst} por WhatsApp o correo si buscas alguien con evidencia en ${topEvidenceTitle ?? 'proyectos reales'}.`;
   }
 
   const narrativeForTalent: PerspectiveNarrative = {

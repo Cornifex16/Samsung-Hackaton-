@@ -4,15 +4,21 @@ export type Modality = 'Presencial' | 'Híbrido' | 'Remoto';
 export type Journey = 'Full-time' | 'Part-time' | 'Por turnos';
 export type Availability = 'Inmediata' | 'En 2 semanas' | 'En 1 mes';
 export type CompanySize = 'Micro' | 'Pequeña' | 'Mediana';
-export type ExperienceLevel = 'Sin experiencia previa' | 'Práctica o proyecto' | 'Hasta 1 año';
+export type ExperienceLevel =
+  | 'Sin experiencia previa'
+  | 'Proyectos o autoaprendizaje'
+  | 'Práctica o hasta 1 año';
 
 export type AchievementType =
-  | 'Proyecto académico'
-  | 'Práctica o pasantía'
+  | 'Autoaprendizaje'
+  | 'Proyecto personal'
+  | 'Trabajo informal'
   | 'Emprendimiento'
   | 'Voluntariado'
-  | 'Trabajo informal'
-  | 'Certificación';
+  | 'Cuidados y apoyo familiar'
+  | 'Certificación'
+  | 'Práctica o pasantía'
+  | 'Proyecto académico';
 
 export interface Achievement {
   id: string;
@@ -30,6 +36,8 @@ export interface TalentProfile {
   journey: Journey;
   availability: Availability;
   expectedSalary: number;
+  whatsapp: string;
+  email: string;
   skills: string[];
   customSkills: string[];
   interests: string[];
@@ -45,6 +53,8 @@ export interface CompanyProfile {
   size: CompanySize;
   comuna: string;
   contactName: string;
+  whatsapp: string;
+  email: string;
   roleTitle: string;
   area: string;
   needDescription: string;
@@ -59,8 +69,18 @@ export interface CompanyProfile {
   isExample?: boolean;
 }
 
-export type ConnectionStatus = 'postulado' | 'invitado' | 'match' | 'cerrado';
 export type ConnectionInitiator = 'talento' | 'empresa';
+export type ContactChannel = 'WhatsApp' | 'Correo';
+
+export interface ContactDetails {
+  whatsapp: string;
+  email: string;
+}
+
+export interface ContactPayload {
+  channel: ContactChannel;
+  message: string;
+}
 
 export interface Connection {
   id: string;
@@ -70,7 +90,10 @@ export interface Connection {
   candidateId: string;
   candidateName: string;
   initiatedBy: ConnectionInitiator;
-  status: ConnectionStatus;
+  lastContactBy: ConnectionInitiator;
+  channel: ContactChannel;
+  contactValue: string;
+  message: string;
   score: number;
   createdAt: string;
 }

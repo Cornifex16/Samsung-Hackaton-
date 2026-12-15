@@ -12,15 +12,17 @@ import {
   AVAILABILITIES,
   ACHIEVEMENT_TYPES,
   COMMUNES,
+  DEFAULT_TALENT_SALARY,
   JOURNEYS,
   MODALITIES,
   PRIORITY_OPTIONS,
-  SALARY_OPTIONS_TALENT,
+  SALARY_BOUNDS,
   SKILL_GROUPS,
   skillLabel,
 } from '../../data/catalog';
 import { SYNTHETIC_TALENTS, TALENT_EXAMPLES } from '../../data/synthetic';
-import { formatCLP, shortCLP } from '../../lib/format';
+import { formatCLP } from '../../lib/format';
+import { isValidEmail, isValidWhatsapp } from '../../lib/contact';
 import type { Achievement, AchievementType, Availability, Journey, Modality, TalentProfile } from '../../types';
 import {
   AppText,
@@ -32,6 +34,7 @@ import {
   Notice,
   OptionCard,
   Pill,
+  SalaryInput,
   StepProgress,
   TextLink,
 } from '../../components/ui';
@@ -45,23 +48,27 @@ const STEP_META = [
   {
     label: 'Sobre ti',
     title: 'Cuéntanos quién eres',
-    subtitle: 'Datos básicos para entender tu contexto y disponibilidad. No pedimos datos sensibles.',
+    subtitle: 'Datos básicos, disponibilidad y tu contacto directo. No necesitas título ni práctica: no pedimos datos sensibles.',
   },
   {
     label: 'Habilidades e intereses',
     title: '¿Qué sabes hacer y qué buscas?',
-    subtitle: 'Elige habilidades que puedas demostrar, las áreas que te interesan y lo que valoras en una pega.',
+    subtitle: 'Elige lo que ya sabes hacer, aunque lo hayas aprendido por tu cuenta, las áreas que te interesan y lo que valoras en una pega.',
   },
   {
-    label: 'Logros y evidencia',
-    title: 'Transforma tu experiencia en evidencia',
-    subtitle: 'Aunque sea tu primera pega, ya has hecho cosas que cuentan. Describe hasta 4 logros con resultados concretos.',
+    label: 'Evidencia y potencial',
+    title: 'Muéstranos tu potencial, no tu currículum',
+    subtitle: 'No necesitas título ni práctica. Cuenta algo que hayas hecho: un proyecto propio, autoaprendizaje, un pololo, voluntariado o apoyo en casa. Puedes continuar sin logros si aún no tienes uno.',
   },
 ];
 
 interface FormErrors {
   name?: string;
   comuna?: string;
+  whatsapp?: string;
+  email?: string;
+  contact?: string;
+  salary?: string;
   skills?: string;
   interests?: string;
   priorities?: string;
@@ -79,7 +86,7 @@ function emptyAchievement(): Achievement {
   return {
     id: `logro-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     title: '',
-    type: 'Proyecto académico',
+    type: 'Autoaprendizaje',
     description: '',
   };
 }
@@ -95,7 +102,9 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
   const [modality, setModality] = useState<Modality>(initialProfile?.modality ?? 'Híbrido');
   const [journey, setJourney] = useState<Journey>(initialProfile?.journey ?? 'Full-time');
   const [availability, setAvailability] = useState<Availability>(initialProfile?.availability ?? 'Inmediata');
-  const [expectedSalary, setExpectedSalary] = useState(initialProfile?.expectedSalary ?? 700000);
+  const [whatsapp, setWhatsapp] = useState(initialProfile?.whatsapp ?? '');
+  const [email, setEmail] = useState(initialProfile?.email ?? '');
+  const [expectedSalary, setExpectedSalary] = useState(initialProfile?.expectedSalary ?? DEFAULT_TALENT_SALARY);
   const [selectedSkills, setSelectedSkills] = useState<string[]>(
     initialProfile ? [...initialProfile.skills, ...initialProfile.customSkills.map((label) => `custom:${label}`)] : [],
   );
@@ -189,7 +198,6 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
   };
 
   const removeAchievement = (index: number) => {
-    if (achievements.length <= 1) return;
     setAchievements((previous) => previous.filter((_, itemIndex) => itemIndex !== index));
     clearError('achievements');
   };
@@ -199,6 +207,18 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
     if (stepIndex === 0) {
       if (name.trim().length < 2) nextErrors.name = 'Escribe tu nombre o un seudónimo (mínimo 2 caracteres).';
       if (!comuna) nextErrors.comuna = 'Elige tu comuna para calcular la cercanía.';
+      if (whatsapp.trim() && !isValidWhatsapp(whatsapp)) {
+        nextErrors.whatsapp = 'Ingresa un WhatsApp válido con código de país (entre 8 y 15 dígitos, ej: +56 9 1234 5678).';
+      }
+      if (email.trim() && !isValidEmail(email)) {
+        nextErrors.email = 'Ingresa un correo válido, ej: nombre@correo.cl.';
+      }
+      if (!whatsapp.trim() && !email.trim()) {
+        nextErrors.contact = 'Agrega al menos un medio de contacto directo: WhatsApp o correo.';
+      }
+      if (!expectedSalary || expectedSalary < SALARY_BOUNDS.min || expectedSalary > SALARY_BOUNDS.max) {
+        nextErrors.salary = `Ingresa una renta objetivo entre ${formatCLP(SALARY_BOUNDS.min)} y ${formatCLP(SALARY_BOUNDS.max)}. Puedes cambiar el monto cuando quieras.`;
+      }
     }
     if (stepIndex === 1) {
       if (selectedSkills.length < 2) nextErrors.skills = 'Elige al menos 2 habilidades para encontrar un buen match.';
@@ -206,17 +226,12 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
       if (priorities.length === 0) nextErrors.priorities = 'Elige al menos 1 prioridad.';
     }
     if (stepIndex === 2) {
-      const completed = achievements.filter(
-        (achievement) => achievement.title.trim().length >= 3 && achievement.description.trim().length >= 20,
-      );
       const hasPartial = achievements.some(
         (achievement) =>
           (achievement.title.trim().length > 0 || achievement.description.trim().length > 0) &&
           !(achievement.title.trim().length >= 3 && achievement.description.trim().length >= 20),
       );
-      if (completed.length === 0) {
-        nextErrors.achievements = 'Completa al menos un logro con título y una descripción de 20 caracteres o más.';
-      } else if (hasPartial) {
+      if (hasPartial) {
         nextErrors.achievements = 'Hay un logro incompleto: completa título y descripción (mínimo 20 caracteres) o elimínalo.';
       }
     }
@@ -248,6 +263,8 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
       journey,
       availability,
       expectedSalary,
+      whatsapp: whatsapp.trim(),
+      email: email.trim(),
       skills: catalogSkills,
       customSkills,
       interests: [...interests],
@@ -286,6 +303,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
 
   const meta = STEP_META[step];
   const completedAchievements = achievements.filter((achievement) => achievement.title.trim().length >= 3 && achievement.description.trim().length >= 20).length;
+  const contactMethod = whatsapp.trim() && email.trim() ? 'WhatsApp + correo' : whatsapp.trim() ? 'WhatsApp' : email.trim() ? 'Correo' : 'Pendiente';
 
   return (
     <View style={{ width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center', paddingHorizontal: gutter }}>
@@ -301,7 +319,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
         subtitle={
           initialProfile
             ? 'Cambia lo que necesites. Al guardar, el motor vuelve a cruzar tu perfil con las PYMES y actualiza tus matches.'
-            : 'Completa tu perfil en 3 pasos. Con esos datos buscamos PYMES compatibles y te explicamos por qué.'
+            : 'Completa tu perfil en 3 pasos. Con esos datos buscamos PYMES compatibles y te explicamos por qué. Cuando quieras, hablas directo por WhatsApp o correo.'
         }
         right={<Pill label="Perfil local · sin registro" tone="outline" icon="shield" size="md" />}
       />
@@ -392,16 +410,58 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                       accessibilityLabel="Nombre o seudónimo"
                     />
                   </Field>
-                  <Field label="Titular corto" hint="opcional · se muestra en tu perfil" style={{ flex: 1.2 }}>
+                  <Field label="Titular corto" hint="opcional · sin título ni experiencia formal" style={{ flex: 1.2 }}>
                     <Input
                       value={headline}
                       onChangeText={setHeadline}
-                      placeholder="Ej: Analista de datos junior · Python y Power BI"
+                      placeholder="Ej: Aprendiz de datos · Python y Power BI"
                       maxLength={80}
                       accessibilityLabel="Titular corto"
                     />
                   </Field>
                 </View>
+
+                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+                  <Field label="WhatsApp" hint="opcional · con código de país" error={errors.whatsapp} style={{ flex: 1 }}>
+                    <Input
+                      value={whatsapp}
+                      onChangeText={(text) => {
+                        setWhatsapp(text);
+                        clearError('whatsapp');
+                        clearError('contact');
+                      }}
+                      placeholder="Ej: +56 9 1234 5678"
+                      keyboardType="phone-pad"
+                      maxLength={24}
+                      invalid={Boolean(errors.whatsapp || errors.contact)}
+                      accessibilityLabel="WhatsApp de contacto"
+                    />
+                  </Field>
+                  <Field label="Correo" hint="opcional · si no tienes WhatsApp" error={errors.email} style={{ flex: 1 }}>
+                    <Input
+                      value={email}
+                      onChangeText={(text) => {
+                        setEmail(text);
+                        clearError('email');
+                        clearError('contact');
+                      }}
+                      placeholder="Ej: nombre@correo.cl"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      maxLength={80}
+                      invalid={Boolean(errors.email || errors.contact)}
+                      accessibilityLabel="Correo de contacto"
+                    />
+                  </Field>
+                </View>
+                {errors.contact ? (
+                  <Notice tone="danger" title="Agrega un medio de contacto">
+                    {errors.contact}
+                  </Notice>
+                ) : null}
+                <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
+                  Es para que una PYME pueda escribirte directo por WhatsApp o correo cuando tú decidas conversar. En esta demo son datos de ejemplo; no uses datos reales.
+                </AppText>
 
                 <Field label="¿Dónde vives?" required error={errors.comuna}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -446,12 +506,28 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                       ))}
                     </View>
                   </Field>
-                  <Field label="Pretensión de renta" hint={`${formatCLP(expectedSalary)} líquidos al mes`} style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                      {SALARY_OPTIONS_TALENT.map((value) => (
-                        <Chip key={value} label={shortCLP(value)} accent="lime" selected={expectedSalary === value} onPress={() => setExpectedSalary(value)} />
-                      ))}
-                    </View>
+                  <Field
+                    label="Renta objetivo"
+                    hint="monto líquido mensual · flexible"
+                    error={errors.salary}
+                    style={{ flex: 1 }}
+                  >
+                    <SalaryInput
+                      value={expectedSalary}
+                      onChange={(value) => {
+                        setExpectedSalary(value);
+                        clearError('salary');
+                      }}
+                      accent="green"
+                      min={SALARY_BOUNDS.min}
+                      max={SALARY_BOUNDS.max}
+                      step={SALARY_BOUNDS.step}
+                      invalid={Boolean(errors.salary)}
+                      accessibilityLabel="Renta objetivo mensual en pesos chilenos"
+                    />
+                    <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
+                      Escribe cualquier monto o ajústalo con − / +. No es un compromiso: lo usamos para comparar tu expectativa con la renta que ofrece cada PYME.
+                    </AppText>
                   </Field>
                 </View>
               </>
@@ -526,7 +602,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                       />
                     </View>
                     <AppText style={{ fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted }}>
-                      Habilidades del catálogo: {selectedCatalogCount}. Las personalizadas también se cruzan con la descripción de la PYME.
+                      Habilidades del catálogo: {selectedCatalogCount}. No necesitas título: marca lo que sabes hacer, aunque lo hayas aprendido por tu cuenta. Las personalizadas también se cruzan con la descripción de la PYME.
                     </AppText>
                   </View>
                 </Field>
@@ -582,9 +658,9 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
 
             {step === 2 ? (
               <>
-                <Notice tone="lime" title="¿Qué hace fuerte un logro?" icon="award">
+                <Notice tone="lime" title="Sin título ni práctica también cuentan" icon="award">
                   <AppText variant="small" style={{ color: '#3D560B' }}>
-                    Di qué hiciste, con qué herramienta y qué resultado lograste. Los números y resultados concretos hacen que tu evidencia pese más en el match.
+                    Un proyecto propio, lo que aprendiste por tu cuenta, un trabajo informal, un voluntariado o los cuidados en casa son evidencia válida. Cuenta qué hiciste y, si puedes, agrega un número o resultado concreto. Este paso es opcional: si aún no tienes un logro, puedes continuar.
                   </AppText>
                 </Notice>
 
@@ -600,17 +676,15 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                             Logro {index + 1}
                           </AppText>
                         </View>
-                        {achievements.length > 1 ? (
-                          <Pressable
-                            onPress={() => removeAchievement(index)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Eliminar logro ${index + 1}`}
-                            style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
-                          >
-                            <Feather name="trash-2" size={14} color={colors.muted} />
-                            <AppText style={{ fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.muted }}>Quitar</AppText>
-                          </Pressable>
-                        ) : null}
+                        <Pressable
+                          onPress={() => removeAchievement(index)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Eliminar logro ${index + 1}`}
+                          style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
+                        >
+                          <Feather name="trash-2" size={14} color={colors.muted} />
+                          <AppText style={{ fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.muted }}>Quitar</AppText>
+                        </Pressable>
                       </View>
 
                       <Field label="Título del logro" required>
@@ -623,7 +697,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                         />
                       </Field>
 
-                      <Field label="Tipo de experiencia" required>
+                      <Field label="¿Cómo lo aprendiste o dónde lo hiciste?" hint="todas las opciones suman igual">
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
                           {ACHIEVEMENT_TYPES.map((type) => (
                             <Chip
@@ -657,6 +731,15 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                   ))}
                 </View>
 
+                {achievements.length === 0 ? (
+                  <View style={{ backgroundColor: colors.surfaceAlt, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.lineStrong, borderRadius: radii.md, padding: 16, alignItems: 'center', gap: 8 }}>
+                    <Feather name="award" size={20} color={colors.muted} />
+                    <AppText style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.inkSoft, textAlign: 'center' }}>
+                      Sin logros por ahora. Puedes continuar y hablar directo con las PYMES: el match usará tus habilidades, condiciones e intereses.
+                    </AppText>
+                  </View>
+                ) : null}
+
                 {errors.achievements ? (
                   <Notice tone="danger" title="Revisa tus logros">
                     {errors.achievements}
@@ -665,7 +748,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                   <Button
-                    label={achievements.length >= MAX_ACHIEVEMENTS ? 'Máximo 4 logros' : 'Agregar otro logro'}
+                    label={achievements.length >= MAX_ACHIEVEMENTS ? 'Máximo 4 logros' : achievements.length === 0 ? 'Agregar un logro' : 'Agregar otro logro'}
                     icon="plus"
                     iconPosition="left"
                     variant="outline"
@@ -674,7 +757,9 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
                     onPress={addAchievement}
                   />
                   <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted }}>
-                    {completedAchievements} de {achievements.length} listo{completedAchievements === 1 ? '' : 's'} para el match
+                    {achievements.length === 0
+                      ? 'Paso opcional: puedes seguir sin evidencia'
+                      : `${completedAchievements} de ${achievements.length} listo${completedAchievements === 1 ? '' : 's'} para el match · opcional`}
                   </AppText>
                 </View>
               </>
@@ -707,10 +792,12 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
             </View>
             <View style={{ gap: 11 }}>
               <SummaryRow label="Datos y comuna" value={name.trim().length >= 2 && comuna ? 'Listo' : 'Pendiente'} done={name.trim().length >= 2 && Boolean(comuna)} />
+              <SummaryRow label="Contacto directo" value={contactMethod} done={Boolean(whatsapp.trim() || email.trim())} />
+              <SummaryRow label="Renta objetivo" value={expectedSalary >= SALARY_BOUNDS.min ? 'Flexible' : 'Pendiente'} done={expectedSalary >= SALARY_BOUNDS.min} />
               <SummaryRow label="Habilidades" value={`${selectedSkills.length}/${MAX_SKILLS}`} done={selectedSkills.length >= 2} />
               <SummaryRow label="Áreas de interés" value={`${interests.length}/${MAX_INTERESTS}`} done={interests.length > 0} />
               <SummaryRow label="Prioridades" value={`${priorities.length}/${MAX_PRIORITIES}`} done={priorities.length > 0} />
-              <SummaryRow label="Logros con evidencia" value={`${completedAchievements}`} done={completedAchievements > 0} />
+              <SummaryRow label="Logros (opcional)" value={completedAchievements > 0 ? `${completedAchievements}` : 'Sin logros'} done={completedAchievements > 0} />
             </View>
             <View style={{ backgroundColor: colors.bgAlt, borderRadius: 14, padding: 12 }}>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.inkSoft }}>
@@ -726,7 +813,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
             </View>
             <TipRow text="Sé concreto: «Dashboard en Power BI» dice más que «manejo de datos»." />
             <TipRow text="Suma números: «reduje el reporte de 4 horas a 20 minutos» pesa más." />
-            <TipRow text="Sin empleo previo también hay evidencia: proyectos, prácticas, voluntariados o emprendimientos." />
+            <TipRow text="No necesitas título ni práctica: proyectos propios, autoaprendizaje, pololos, voluntariados o cuidados también son evidencia." />
           </Card>
 
           <Card tone="surface" style={{ padding: 18, gap: 8, backgroundColor: colors.surfaceAlt }}>
@@ -737,7 +824,7 @@ export function TalentForm({ initialProfile, onSaved, onCancel, onStepChange }: 
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted }}>
-              No hay cuentas ni servidores. Puedes editar tu perfil o borrar los datos locales cuando quieras.
+              No hay cuentas ni servidores. Tu WhatsApp y correo se usan solo para el contacto directo que tú decidas. Puedes editar tu perfil o borrar los datos locales cuando quieras.
             </AppText>
           </Card>
         </View>

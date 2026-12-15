@@ -18,7 +18,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cardShadow, colors, fontStyles, fonts, radii, softShadow } from '../theme';
 import type { MatchBreakdown, MatchTone } from '../types';
-import { initialsOf } from '../lib/format';
+import { formatCLP, initialsOf } from '../lib/format';
 
 export type IconName = ComponentProps<typeof Feather>['name'];
 type TextVariant = keyof typeof fontStyles;
@@ -423,6 +423,128 @@ export function Input({ invalid = false, multiline = false, style, onFocus, onBl
         style,
       ]}
     />
+  );
+}
+
+export interface SalaryInputProps {
+  value: number;
+  onChange: (value: number) => void;
+  accent?: 'green' | 'coral';
+  min?: number;
+  max?: number;
+  step?: number;
+  invalid?: boolean;
+  accessibilityLabel?: string;
+}
+
+/**
+ * Entrada flexible de renta en pesos chilenos.
+ * Permite escribir cualquier monto líquido mensual y ajustarlo con ±paso,
+ * sin rangos ni tiers predefinidos.
+ */
+export function SalaryInput({
+  value,
+  onChange,
+  accent = 'green',
+  min = 100000,
+  max = 10000000,
+  step = 10000,
+  invalid = false,
+  accessibilityLabel = 'Monto de renta en pesos chilenos',
+}: SalaryInputProps) {
+  const [focused, setFocused] = useState(false);
+  const accentColor = accent === 'coral' ? colors.coralDark : colors.green;
+  const accentSoft = accent === 'coral' ? colors.coralTint : colors.limeSoft;
+  const shown = value > 0 ? formatCLP(value).replace('$', '') : '';
+  const clamp = (next: number) => Math.max(min, Math.min(max, Math.round(next)));
+  const handleText = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, 9);
+    if (!digits) {
+      onChange(0);
+      return;
+    }
+    onChange(clamp(Number(digits)));
+  };
+  const adjust = (direction: 1 | -1) => {
+    const base = value > 0 ? value : min;
+    onChange(clamp(base + direction * step));
+  };
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Pressable
+        onPress={() => adjust(-1)}
+        accessibilityRole="button"
+        accessibilityLabel={`Bajar renta en ${formatCLP(step)}`}
+        style={({ pressed }) => [
+          { width: 44, height: 48, borderRadius: radii.sm, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+          webCursor,
+          pressed && { opacity: 0.65 },
+        ]}
+      >
+        <Feather name="minus" size={16} color={colors.ink} />
+      </Pressable>
+      <View
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: 48,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingHorizontal: 13,
+          borderRadius: radii.sm,
+          borderWidth: 1.5,
+          borderColor: invalid ? colors.danger : focused ? accentColor : colors.line,
+          backgroundColor: invalid ? '#FFF9F8' : focused ? (accent === 'coral' ? colors.white : '#FBFEF0') : colors.surface,
+        }}
+      >
+        <AppText style={{ fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: colors.ink }}>$</AppText>
+        <TextInput
+          value={shown}
+          onChangeText={handleText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            if (value > 0) onChange(clamp(value));
+          }}
+          placeholder="700.000"
+          placeholderTextColor="#938F84"
+          keyboardType="number-pad"
+          selectionColor={accentColor}
+          maxLength={11}
+          accessibilityLabel={accessibilityLabel}
+          style={[
+            {
+              flex: 1,
+              minWidth: 0,
+              fontFamily: fonts.semibold,
+              fontSize: 16,
+              lineHeight: 21,
+              color: colors.ink,
+              paddingVertical: 10,
+              paddingHorizontal: 0,
+              backgroundColor: 'transparent',
+              borderWidth: 0,
+            },
+            Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null,
+          ]}
+        />
+        <AppText style={{ fontFamily: fonts.medium, fontSize: 11, lineHeight: 15, color: colors.muted }}>CLP/mes</AppText>
+      </View>
+      <Pressable
+        onPress={() => adjust(1)}
+        accessibilityRole="button"
+        accessibilityLabel={`Subir renta en ${formatCLP(step)}`}
+        style={({ pressed }) => [
+          { width: 44, height: 48, borderRadius: radii.sm, borderWidth: 1.5, borderColor: accent === 'coral' ? colors.coral : colors.line, backgroundColor: accent === 'coral' ? accentSoft : accentSoft, alignItems: 'center', justifyContent: 'center' },
+          webCursor,
+          pressed && { opacity: 0.65 },
+        ]}
+      >
+        <Feather name="plus" size={16} color={accent === 'coral' ? accentColor : colors.ink} />
+      </Pressable>
+    </View>
   );
 }
 

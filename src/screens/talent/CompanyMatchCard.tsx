@@ -25,9 +25,7 @@ interface CompanyMatchCardProps {
   isOwnCompany: boolean;
   connection?: Connection;
   defaultExpanded?: boolean;
-  onApply: (item: CompanyMatch) => void;
-  onAcceptInvitation: (connectionId: string) => void;
-  onDeclineInvitation: (connectionId: string) => void;
+  onContact: (item: CompanyMatch) => void;
 }
 
 export function CompanyMatchCard({
@@ -36,9 +34,7 @@ export function CompanyMatchCard({
   isOwnCompany,
   connection,
   defaultExpanded = false,
-  onApply,
-  onAcceptInvitation,
-  onDeclineInvitation,
+  onContact,
 }: CompanyMatchCardProps) {
   const { isMobile } = useResponsive();
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -52,43 +48,40 @@ export function CompanyMatchCard({
     if (isOwnCompany) {
       return <Pill label="Tu publicación local" tone="neutral" icon="edit-3" size="md" />;
     }
-    if (connection) {
-      if (connection.status === 'invitado' && connection.initiatedBy === 'empresa') {
-        return (
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', width: isMobile ? '100%' : undefined }}>
-            <Button
-              label="Aceptar invitación"
-              icon="check"
-              iconPosition="left"
-              variant="primary"
-              size="md"
-              onPress={() => onAcceptInvitation(connection.id)}
-              style={isMobile ? { flexGrow: 1 } : undefined}
-            />
-            <Button label="Ahora no" variant="outline" size="md" onPress={() => onDeclineInvitation(connection.id)} />
-          </View>
-        );
-      }
-      if (connection.status === 'postulado') {
-        return <Button label="Postulación enviada" icon="check" iconPosition="left" variant="success" size="md" disabled />;
-      }
-      if (connection.status === 'match') {
-        return <Button label="¡Conexión activa!" icon="check-circle" iconPosition="left" variant="success" size="md" disabled />;
-      }
-      if (connection.status === 'cerrado') {
-        return <Button label="Sin interés" variant="outline" size="md" disabled />;
-      }
-    }
     return (
-      <Button
-        label="Me interesa, postular"
-        icon="send"
-        iconPosition="left"
-        variant="primary"
-        size="md"
-        onPress={() => onApply(item)}
-        style={isMobile ? { flexGrow: 1 } : undefined}
-      />
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 8,
+          width: isMobile ? '100%' : undefined,
+        }}
+      >
+        {connection ? (
+          <Pill
+            label={
+              connection.lastContactBy === 'talento'
+                ? `Contactaste por ${connection.channel}`
+                : `Te escribió por ${connection.channel}`
+            }
+            tone="success"
+            icon={connection.channel === 'WhatsApp' ? 'message-circle' : 'mail'}
+          />
+        ) : (
+          <Pill label="WhatsApp o correo" tone="lime" icon="message-circle" />
+        )}
+        <Button
+          label={connection ? 'Volver a escribir' : 'Hablar directo'}
+          icon={connection?.channel === 'Correo' ? 'mail' : 'message-circle'}
+          iconPosition="left"
+          variant="primary"
+          size="md"
+          onPress={() => onContact(item)}
+          style={isMobile ? { flexGrow: 1 } : undefined}
+        />
+      </View>
     );
   };
 

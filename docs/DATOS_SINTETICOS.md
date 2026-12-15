@@ -4,19 +4,20 @@ Documento de trazabilidad sobre los datos ficticios usados en el prototipo del *
 
 ## 1. Declaración de origen
 
-Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logros y conexiones incluidas en la aplicación son **ficticios** y fueron redactados manualmente para la demo. No provienen de scraping, bases de datos reales ni registros de postulantes.
+Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logros, contactos y conexiones incluidas en la aplicación son **ficticios** y fueron redactados manualmente para la demo. No provienen de scraping, bases de datos reales ni registros de postulantes.
 
 - No corresponden a personas ni empresas reales.
 - Cualquier parecido con nombres o situaciones reales es coincidencia.
-- No contienen RUT, direcciones, teléfonos, correos, fechas de nacimiento ni otros datos personales.
+- No contienen RUT, direcciones, fechas de nacimiento ni otros datos personales reales.
 - Los nombres de PYMES y personas son inventados para ilustrar los flujos.
+- Los WhatsApp y correos de contacto son valores de ejemplo claramente ficticios: usan los prefijos `+56 9 5555 01xx` (talento) y `+56 9 5555 02xx` (PYMES), y el dominio `demo.primerpega.cl`. No existen ni deben usarse como datos reales.
 
 ## 2. Archivos que contienen los datos
 
 | Archivo | Contenido |
 |---|---|
 | `src/data/synthetic.ts` | 12 talentos sintéticos (`SYNTHETIC_TALENTS`), 10 PYMES sintéticas (`SYNTHETIC_COMPANIES`) y atajos de demo (`TALENT_EXAMPLES`, `COMPANY_EXAMPLES`). |
-| `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades y tramos de renta. |
+| `src/data/catalog.ts` | Catálogo de habilidades, alias, relaciones entre habilidades, comunas/regiones, áreas, prioridades, tipos de evidencia y límites para la renta flexible. |
 
 ## 3. Talentos ficticios (12)
 
@@ -35,7 +36,7 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 | Martina Herrera | Santiago Centro | Analista de marketing y datos |
 | Tomás Riquelme | Maipú | Soporte técnico y e-commerce |
 
-Cada perfil incluye habilidades, intereses, prioridades y 2–3 logros con descripciones que simulan evidencia de proyectos académicos, prácticas, emprendimientos, voluntariados o certificaciones.
+Cada perfil incluye habilidades, intereses, prioridades, una renta objetivo numérica flexible, un WhatsApp y un correo ficticios para el contacto directo, y 2–3 logros con descripciones que simulan evidencia de autoaprendizaje, proyectos personales, trabajos informales, emprendimientos, voluntariados, prácticas, estudios o certificaciones. Los perfiles no exigen título ni práctica: la evidencia puede venir de cualquier trayectoria. Por ejemplo, Camila Rojas usa el WhatsApp ficticio `+56 9 5555 0101` y el correo `camila.rojas@demo.primerpega.cl`.
 
 ## 4. PYMES ficticias (10)
 
@@ -52,7 +53,7 @@ Cada perfil incluye habilidades, intereses, prioridades y 2–3 logros con descr
 | Constructora Bahía | Construcción | Valparaíso | Asistente de control de proyectos |
 | Mercado Local | Retail y alimentos | Concepción | Soporte técnico y digitalización de inventario |
 
-Cada PYME declara descripción de la necesidad, habilidades requeridas, condiciones (modalidad, jornada, renta, vacantes) y sellos/beneficios.
+Cada PYME declara descripción de la necesidad, habilidades requeridas, experiencia realmente necesaria (sin título obligatorio), condiciones (modalidad, jornada, renta flexible, vacantes), sellos/beneficios y un WhatsApp y correo ficticios de contacto. Por ejemplo, DataWise Consultores usa el WhatsApp ficticio `+56 9 5555 0201` y el correo `contacto@datawise.demo.primerpega.cl`.
 
 ## 5. Atajos de demo
 
@@ -75,7 +76,9 @@ Estas cifras son contenido informativo estático; la aplicación no consume ni p
 
 ## 7. Datos creados por el usuario en la demo
 
-Cuando una persona usa los formularios, los datos que ingresa se guardan solo en su dispositivo con `AsyncStorage` bajo la clave `primerpega:state:v1`. No se envían a ningún servidor. El botón **Borrar mis datos locales** del pie de página elimina el perfil de talento, la ficha de PYME y las conexiones.
+Cuando una persona usa los formularios, los datos que ingresa (incluido el WhatsApp o correo de contacto directo y los mensajes registrados) se guardan solo en su dispositivo con `AsyncStorage` bajo la clave `primerpega:state:v1`. No se envían a ningún servidor. Al confirmar un contacto, la app abre WhatsApp (`wa.me`) o el correo (`mailto:`) con el mensaje listo para que la persona lo envíe desde su aplicación externa; no se envía nada automáticamente. El botón **Borrar mis datos locales** del pie de página elimina el perfil de talento, la ficha de PYME y los contactos directos registrados.
+
+En la demo se recomienda usar solo datos ficticios también en los formularios, ya que el prototipo está diseñado para mostrar el flujo sin manejar información personal real.
 
 ## 8. Cómo mantener la separación entre datos reales y ficticios
 

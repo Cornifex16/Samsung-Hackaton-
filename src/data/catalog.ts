@@ -33,17 +33,26 @@ export const AVAILABILITIES: Availability[] = ['Inmediata', 'En 2 semanas', 'En 
 export const COMPANY_SIZES: CompanySize[] = ['Micro', 'Pequeña', 'Mediana'];
 export const EXPERIENCE_LEVELS: ExperienceLevel[] = [
   'Sin experiencia previa',
-  'Práctica o proyecto',
-  'Hasta 1 año',
+  'Proyectos o autoaprendizaje',
+  'Práctica o hasta 1 año',
 ];
 
+export const EXPERIENCE_LEVEL_DESCRIPTIONS: Record<ExperienceLevel, string> = {
+  'Sin experiencia previa': 'No se exige título ni práctica: se aprende en el puesto.',
+  'Proyectos o autoaprendizaje': 'Cuentan portafolio, cursos libres, proyectos propios o pololos.',
+  'Práctica o hasta 1 año': 'Experiencia inicial acotada y no excluyente.',
+};
+
 export const ACHIEVEMENT_TYPES: AchievementType[] = [
-  'Proyecto académico',
-  'Práctica o pasantía',
+  'Autoaprendizaje',
+  'Proyecto personal',
+  'Trabajo informal',
   'Emprendimiento',
   'Voluntariado',
-  'Trabajo informal',
+  'Cuidados y apoyo familiar',
   'Certificación',
+  'Práctica o pasantía',
+  'Proyecto académico',
 ];
 
 export const SECTORS = [
@@ -84,8 +93,15 @@ export const PRIORITY_OPTIONS = [
   { id: 'Ambiente joven', description: 'Equipo cercano y dinámico' },
 ];
 
-export const SALARY_OPTIONS_TALENT = [520000, 600000, 700000, 800000, 950000, 1100000];
-export const SALARY_OPTIONS_COMPANY = [540000, 620000, 700000, 800000, 900000, 1050000];
+/** Renta objetivo flexible: cualquier monto líquido mensual dentro de un rango amplio. */
+export const SALARY_BOUNDS = {
+  min: 100000,
+  max: 10000000,
+  step: 10000,
+} as const;
+
+export const DEFAULT_TALENT_SALARY = 700000;
+export const DEFAULT_COMPANY_SALARY = 750000;
 
 export interface SkillDef {
   id: string;
