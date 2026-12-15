@@ -1,8 +1,8 @@
-# PrimerPega
+# PegaPyme
 
 **La primera pega no se adivina. Se encuentra con datos.**
 
-PrimerPega es un prototipo web responsive construido con **Expo React + TypeScript + React Native Web** para el **Hackathon Samsung Innovation Campus 2026**. Conecta a personas que buscan su primer empleo —con o sin título, práctica o experiencia formal— con PYMES chilenas a partir de sus habilidades, evidencia, condiciones e intereses, mediante un **matching determinista y explicable**: cada porcentaje de afinidad viene acompañado de razones, brechas y un siguiente paso concreto.
+PegaPyme es un prototipo web responsive construido con **Expo React + TypeScript + React Native Web** para el **Hackathon Samsung Innovation Campus 2026**. Conecta a personas que buscan su primer empleo —con o sin título, práctica o experiencia formal— con PYMES chilenas a partir de sus habilidades, evidencia, condiciones e intereses, mediante un **matching determinista y explicable**: cada porcentaje de afinidad viene acompañado de razones, brechas y un siguiente paso concreto.
 
 El prototipo tiene dos lados en una misma aplicación:
 
@@ -34,7 +34,7 @@ npm install
 npm run web
 ```
 
-Expo levanta el servidor de desarrollo y abre la app en el navegador. También puedes compilar y servir una versión estática:
+Expo levanta el servidor de desarrois:pr state:openllo y abre la app en el navegador. También puedes compilar y servir una versión estática:
 
 ```bash
 npm run build:web
@@ -68,7 +68,7 @@ La aplicación usa fuentes empaquetadas (`@expo-google-fonts/fraunces` y `@expo-
 7. **Editar perfil / editar necesidad:** al modificar cualquier formulario, el ranking se recalcula al guardar.
 8. **Borrar datos locales:** disponible en el pie de página (confirmación en dos toques) para reiniciar la demo.
 
-Los contactos directos se guardan en el mismo dispositivo y son visibles desde ambos roles, lo que permite demostrar el flujo completo sin backend ni login. En este prototipo, al pulsar **Abrir WhatsApp** o **Abrir correo** se abre la aplicación externa correspondiente con el mensaje listo; PrimerPega no envía mensajes automáticamente.
+Los contactos directos se guardan en el mismo dispositivo y son visibles desde ambos roles, lo que permite demostrar el flujo completo sin backend ni login. En este prototipo, al pulsar **Abrir WhatsApp** o **Abrir correo** se abre la aplicación externa correspondiente con el mensaje listo; PegaPyme no envía mensajes automáticamente.
 
 ---
 
@@ -106,7 +106,7 @@ Los contactos directos se guardan en el mismo dispositivo y son visibles desde a
 
 ### Persistencia local
 
-- Clave de AsyncStorage: `primerpega:state:v1`.
+- Clave de AsyncStorage: `pegapyme:state:v1`.
 - Guarda `talentProfile`, `companyProfile` y `connections`.
 - Los perfiles locales se integran al pool de match del otro rol (reemplazando al perfil sintético si comparten `id`).
 - Sin cuentas, sin servidor, sin cookies de terceros ni analítica.
@@ -128,7 +128,7 @@ Los contactos directos se guardan en el mismo dispositivo y son visibles desde a
 │   ├── components/
 │   │   ├── Header.tsx         # Navegación responsive Inicio / Talento / PYME
 │   │   ├── Footer.tsx         # Pie con privacidad y borrado de datos locales
-│   │   ├── Logo.tsx           # Marca PrimerPega
+│   │   ├── Logo.tsx           # Marca PegaPyme
 │   │   ├── PageHeader.tsx     # Cabecera de sección de cada rol
 │   │   ├── ContactModal.tsx   # Contacto directo: canal WhatsApp/correo y mensaje editable
 │   │   └── ui.tsx             # Librería de UI (botones, chips, cards, score, barras…)
@@ -232,7 +232,7 @@ El motor devuelve una narrativa distinta para **talento** y para **PYME** (`narr
 - **13 talentos ficticios** en [`src/data/synthetic.ts`](src/data/synthetic.ts), incluido Alex Rivera con cero habilidades, intereses, prioridades y logros declarados.
 - **10 PYMES ficticias**: DataWise Consultores, Café Cordillera, Andina Logística, Estudio Tributario Maipo, Tienda Luma, Clínica Dental Sonrisa Sur, Verde Raíz, Agencia Brota, Constructora Bahía y Mercado Local.
 - **Atajos de demo:** Camila, Fernanda y Benjamín en talento; DataWise, Café Cordillera y Andina Logística en PYME.
-- Los perfiles sintéticos usan contactos ficticios (`+56 9 5555 01xx` / `02xx` y dominio `demo.primerpega.cl`); Alex solo tiene correo. No deben usarse para envíos reales.
+- Los perfiles sintéticos usan contactos ficticios (`+56 9 5555 01xx` / `02xx` y dominio `demo.pegapyme.cl`); Alex solo tiene correo. No deben usarse para envíos reales.
 - Los datos fueron redactados manualmente para el prototipo, sin scraping ni registro de personas reales. Ver detalle en [`docs/DATOS_SINTETICOS.md`](docs/DATOS_SINTETICOS.md).
 
 ### Fuente de las cifras de contexto
@@ -250,8 +250,8 @@ Estas cifras se usan solo como contexto del problema; no se procesan datos del I
 ## 7. Privacidad y manejo de datos
 
 - **Minimización:** el registro pide nombre o seudónimo, comuna, condiciones básicas, renta objetivo y un medio de contacto validado. Habilidades, intereses, prioridades y logros son opcionales. No se solicitan RUT, fecha de nacimiento, dirección, CV ni documentos.
-- **Almacenamiento local:** todo queda en el dispositivo en AsyncStorage (`primerpega:state:v1`). No hay servidor, base de datos remota ni autenticación.
-- **Contacto directo fuera de la app:** al elegir WhatsApp o correo, PrimerPega genera un enlace `wa.me` o `mailto:` y abre la aplicación externa con el mensaje listo. PrimerPega no envía mensajes ni confirma recepción; conserva un intento local con canal, mensaje y fecha.
+- **Almacenamiento local:** todo queda en el dispositivo en AsyncStorage (`pegapyme:state:v1`). No hay servidor, base de datos remota ni autenticación.
+- **Contacto directo fuera de la app:** al elegir WhatsApp o correo, PegaPyme genera un enlace `wa.me` o `mailto:` y abre la aplicación externa con el mensaje listo. PegaPyme no envía mensajes ni confirma recepción; conserva un intento local con canal, mensaje y fecha.
 - **Control del usuario:** se puede editar el perfil/necesidad en cualquier momento y borrar todos los datos locales desde el pie de página con confirmación en dos toques.
 - **Explicabilidad:** el usuario ve por qué se produjo cada match y qué puede reforzar; no se ocultan criterios ni se usan modelos opacos.
 - **Datos sintéticos:** los ejemplos están marcados como tales en la interfaz y no representan personas ni empresas reales. Los WhatsApp y correos de ejemplo usan valores ficticios claramente identificables; en la demo no deben ingresarse datos personales reales.

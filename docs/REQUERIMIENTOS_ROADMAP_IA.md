@@ -1,8 +1,8 @@
-# Requerimientos — Roadmap de preparación con IA para PrimerPega
+# Requerimientos — Roadmap de preparación con IA para PegaPyme
 
 > **Cómo usar este documento:** este archivo está pensado para ser enviado completo como prompt a una IA de desarrollo. Contiene el contexto del repositorio, los requisitos funcionales y técnicos, los contratos de datos sugeridos, el plan de implementación y los criterios de aceptación para construir el módulo **Ruta de preparación con IA**.
 >
-> **Estado actual:** documento de requerimientos. No modifica el código existente de PrimerPega.
+> **Estado actual:** documento de requerimientos. No modifica el código existente de PegaPyme.
 
 ---
 
@@ -10,7 +10,7 @@
 
 Actúa como desarrollador/a senior full-stack con experiencia en **Expo SDK 58, React Native Web, TypeScript, diseño de producto accesible y arquitecturas modulares de datos**.
 
-Debes implementar en este repositorio el módulo **«Ruta de preparación con IA»** para el lado talento de PrimerPega. El módulo debe ayudar a una persona que busca su primer empleo a prepararse para una oportunidad concreta —postular o contactar directo a una PYME— a partir de sus **brechas** de habilidades, evidencia y condiciones, generando un plan de trabajo personalizado y conectándola con oferta formativa de **SENCE**, **Chile Valora** y futuros programas estatales.
+Debes implementar en este repositorio el módulo **«Ruta de preparación con IA»** para el lado talento de PegaPyme. El módulo debe ayudar a una persona que busca su primer empleo a prepararse para una oportunidad concreta —postular o contactar directo a una PYME— a partir de sus **brechas** de habilidades, evidencia y condiciones, generando un plan de trabajo personalizado y conectándola con oferta formativa de **SENCE**, **Chile Valora** y futuros programas estatales.
 
 ### Reglas de trabajo
 
@@ -20,7 +20,7 @@ Debes implementar en este repositorio el módulo **«Ruta de preparación con IA
 4. **Mantén el enfoque en primer empleo:** sin título ni práctica obligatorios; todas las trayectorias y tipos de evidencia valen lo mismo.
 5. **Idioma:** toda la interfaz, los mensajes y la documentación deben estar en español.
 6. **Stack:** Expo React + TypeScript + React Native Web sobre la base actual. No agregues librerías de UI, estado, backend ni ORM si no son imprescindibles. Justifica cualquier dependencia nueva.
-7. **Sin backend ni login:** el prototipo sigue siendo local; la persistencia usa `AsyncStorage` bajo la clave existente `primerpega:state:v1` o una clave complementaria documentada, sin romper la hidratación actual.
+7. **Sin backend ni login:** el prototipo sigue siendo local; la persistencia usa `AsyncStorage` bajo la clave existente `pegapyme:state:v1` o una clave complementaria documentada, sin romper la hidratación actual.
 8. **Datos oficiales:** no inventes APIs ni URLs profundas de cursos. Para la demo usa conectores en modo `demo` con enlaces a los portales oficiales (`https://www.sence.cl/` y `https://www.chilevalora.cl/`) y datos claramente marcados como ficticios. No hagas scraping.
 9. **Verifica tu trabajo:** ejecuta `npm run typecheck` y `npm run build:web`; prueba los flujos nuevos en escritorio (1440 px) y móvil (390 px), además de los flujos existentes.
 10. **Al terminar, entrega:** resumen de cambios, archivos creados/modificados, decisiones técnicas, pruebas ejecutadas, limitaciones y siguientes pasos.
@@ -29,9 +29,9 @@ Debes implementar en este repositorio el módulo **«Ruta de preparación con IA
 
 ## 1. Contexto del producto y estado actual
 
-### 1.1 Qué es PrimerPega
+### 1.1 Qué es PegaPyme
 
-PrimerPega es un prototipo web responsive para el **Hackathon Samsung Innovation Campus 2026**. Conecta a personas que buscan su **primer empleo** con **PYMES chilenas** mediante:
+PegaPyme es un prototipo web responsive para el **Hackathon Samsung Innovation Campus 2026**. Conecta a personas que buscan su **primer empleo** con **PYMES chilenas** mediante:
 
 - **Matching determinista y explicable:**
   `Score = 45% habilidades + 20% logros/evidencia + 20% condiciones + 15% intereses/cultura`.
@@ -86,7 +86,7 @@ Para una oportunidad concreta (una PYME y su rol publicado), el módulo debe:
 
 ### 2.2 Usuario principal
 
-Persona joven que busca su primer empleo en Chile, con o sin título, práctica o experiencia formal, que ya completó su perfil en PrimerPega y está revisando sus matches.
+Persona joven que busca su primer empleo en Chile, con o sin título, práctica o experiencia formal, que ya completó su perfil en PegaPyme y está revisando sus matches.
 
 ### 2.3 Principios de diseño
 
@@ -101,7 +101,7 @@ Persona joven que busca su primer empleo en Chile, con o sin título, práctica 
 
 ### 2.4 Fuera de alcance (por ahora)
 
-- Postulaciones, invitaciones o chat dentro de PrimerPega.
+- Postulaciones, invitaciones o chat dentro de PegaPyme.
 - Inscripción automática en cursos o certificaciones.
 - Backend, autenticación, cuentas o sincronización entre dispositivos.
 - Verificación de certificados o de identidad.
@@ -228,7 +228,7 @@ Las prioridades usan **Must** (imprescindible para esta entrega), **Should** (de
 - **RF-18 · Must · Conectores iniciales: SENCE y Chile Valora.**
   - **SENCE (`sence`):** cursos, becas y programas de capacitación; portal oficial `https://www.sence.cl/`. Los datos semilla deben representar ofertas formativas de ejemplo (por ejemplo, Excel, Power BI, redacción, atención de público, logística, contabilidad, inglés), marcadas con `isDemo: true` y `availability: 'por_confirmar'`.
   - **Chile Valora (`chileValora`):** certificación de competencias laborales y perfiles ocupacionales; portal oficial `https://www.chilevalora.cl/`. Los datos semilla deben representar rutas de certificación de ejemplo vinculadas a habilidades del catálogo, marcadas con `isDemo: true`.
-  - **No afirmar afiliación, convenio ni respaldo oficial** de SENCE o Chile Valora por parte de PrimerPega.
+  - **No afirmar afiliación, convenio ni respaldo oficial** de SENCE o Chile Valora por parte de PegaPyme.
   - Los nombres de cursos/certificaciones de ejemplo deben ser genéricos y claramente demostrativos; no inventar códigos oficiales, fechas de convocatoria, cupos ni montos.
 
 - **RF-19 · Must · Cobertura del catálogo de habilidades.**
@@ -258,7 +258,7 @@ Las prioridades usan **Must** (imprescindible para esta entrega), **Should** (de
 
 - **RF-24 · Must · Enlaces externos y transparencia.**
   - El botón de recurso («Ver en SENCE», «Ver en Chile Valora», «Ver ficha oficial») debe abrir el enlace con `openExternalLink` (o utilidad equivalente) y tener etiqueta accesible.
-  - Mostrar un aviso claro: «PrimerPega no gestiona inscripciones, cupos ni fechas. Revisa requisitos y disponibilidad en el sitio oficial.»
+  - Mostrar un aviso claro: «PegaPyme no gestiona inscripciones, cupos ni fechas. Revisa requisitos y disponibilidad en el sitio oficial.»
   - No hay inscripción automática, ni formularios que envíen datos a esos portales.
 
 ### 3.4 Experiencia de usuario del roadmap
@@ -355,7 +355,7 @@ Las prioridades usan **Must** (imprescindible para esta entrega), **Should** (de
   - Español chileno claro, cercano y respetuoso; tuteo consistente con la app.
   - Preferir «brecha», «por reforzar», «próximo paso», «puedes practicar», «te sugerimos».
   - Evitar «deficiencia», «no calificas», «insuficiente» como etiqueta personal.
-  - No reintroducir estados de postulación/invitación. Si se usa la palabra «postular», debe quedar claro que es una acción externa o futura, no un estado interno de PrimerPega.
+  - No reintroducir estados de postulación/invitación. Si se usa la palabra «postular», debe quedar claro que es una acción externa o futura, no un estado interno de PegaPyme.
 
 - **RF-42 · Must · Datos de ejemplo transparentes.**
   - Toda oferta demo debe llevar `isDemo: true` y mostrarse con badge «Dato de ejemplo» / «Oferta de ejemplo».
@@ -777,7 +777,7 @@ Antes de dar por terminada la tarea, confirma:
 - [ ] Los datos de ofertas están normalizados y validados; nunca se aceptan URLs inventadas por un modelo.
 - [ ] El progreso se guarda en `AsyncStorage` y se limpia con «Borrar mis datos locales».
 - [ ] La ruta detecta cambios en perfil u oportunidad y ofrece actualizarse.
-- [ ] La interfaz es responsive (390 px y 1440 px), accesible y respeta el lenguaje de PrimerPega.
+- [ ] La interfaz es responsive (390 px y 1440 px), accesible y respeta el lenguaje de PegaPyme.
 - [ ] No se rompieron los flujos existentes de matching, formularios, contacto directo ni datos sintéticos.
 - [ ] `npm run typecheck` y `npm run build:web` pasan.
 - [ ] `README.md`, `docs/DATOS_SINTETICOS.md` y `docs/CONECTORES_PROGRAMAS.md` están actualizados.

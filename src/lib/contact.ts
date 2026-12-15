@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 
-/** Utilidades de contacto directo para PrimerPega (WhatsApp y correo). */
+/** Utilidades de contacto directo para PegaPyme (WhatsApp y correo). */
 
 export function digitsOnly(value: string): string {
   return value.replace(/\D/g, '');
@@ -38,7 +38,7 @@ export function buildTalentMessage({
   const greeting = contactName?.trim() ? `Hola ${firstNameOf(contactName)}` : `Hola equipo de ${companyName}`;
   const skills = matchedSkills.length > 0 ? ` Tengo habilidades en ${matchedSkills.slice(0, 3).join(', ')}.` : '';
   const evidence = topAchievementTitle ? ` Como evidencia, armé «${topAchievementTitle}».` : '';
-  return `${greeting}, vi la oportunidad de ${roleTitle} en ${companyName} en PrimerPega y me gustaría conversar.${skills}${evidence} Busco mi primer empleo y me encantaría conocer más del puesto. ¿Conversamos?`;
+  return `${greeting}, vi la oportunidad de ${roleTitle} en ${companyName} en PegaPyme y me gustaría conversar.${skills}${evidence} Busco mi primer empleo y me encantaría conocer más del puesto. ¿Conversamos?`;
 }
 
 /** Mensaje sugerido desde una PYME hacia el talento. Enfocado en primer empleo. */
@@ -62,7 +62,7 @@ export function buildCompanyMessage({
     : `Te escribimos de ${companyName}`;
   const skills = matchedSkills.length > 0 ? ` Nos interesaron tus habilidades en ${matchedSkills.slice(0, 3).join(', ')}.` : '';
   const evidence = topAchievementTitle ? ` Vi que tienes evidencia en «${topAchievementTitle}».` : '';
-  return `Hola ${firstNameOf(candidateName)}, ${intro}. Vimos tu perfil en PrimerPega y nos gustaría conversar sobre ${roleTitle}.${skills}${evidence} Sabemos que buscas tu primer empleo y nos gustaría conocer tu potencial. ¿Conversamos?`;
+  return `Hola ${firstNameOf(candidateName)}, ${intro}. Vimos tu perfil en PegaPyme y nos gustaría conversar sobre ${roleTitle}.${skills}${evidence} Sabemos que buscas tu primer empleo y nos gustaría conocer tu potencial. ¿Conversamos?`;
 }
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
@@ -85,7 +85,7 @@ export function buildReplyMessage({
   roleTitle: string;
 }): string {
   const intro = contactName?.trim() ? `Soy ${contactName.trim()} de ${companyName}` : `Te escribimos de ${companyName}`;
-  return `Hola ${firstNameOf(candidateName)}, gracias por escribirnos. ${intro} y nos encantó tu perfil en PrimerPega. Nos gustaría conversar sobre ${roleTitle} y conocer más de tu interés por aprender. ¿Tienes unos minutos esta semana?`;
+  return `Hola ${firstNameOf(candidateName)}, gracias por escribirnos. ${intro} y nos encantó tu perfil en PegaPyme. Nos gustaría conversar sobre ${roleTitle} y conocer más de tu interés por aprender. ¿Tienes unos minutos esta semana?`;
 }
 
 export function buildContactSubject({
@@ -100,7 +100,7 @@ export function buildContactSubject({
   companyName: string;
 }): string {
   return side === 'talent'
-    ? `Hola desde PrimerPega: ${fromName} y la oportunidad de ${roleTitle} en ${companyName}`
+    ? `Hola desde PegaPyme: ${fromName} y la oportunidad de ${roleTitle} en ${companyName}`
     : `Oportunidad de primer empleo en ${companyName}: ${roleTitle}`;
 }
 

@@ -20,7 +20,7 @@ import type {
 } from '../types';
 
 /**
- * Motor de afinidad explicable de PrimerPega.
+ * Motor de afinidad explicable de PegaPyme.
  *
  * No es una caja negra: cada punto del score viene de un dato que la persona
  * o la PYME escribió en el formulario.

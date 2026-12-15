@@ -68,7 +68,7 @@ export function Footer({ onNavigate }: { onNavigate: (view: AppView) => void }) 
         </View>
 
         <View style={styles.bottomRow}>
-          <AppText style={styles.legalText}>© 2026 PrimerPega · Prototipo Hackathon Samsung Innovation Campus</AppText>
+          <AppText style={styles.legalText}>© 2026 PegaPyme · Prototipo Hackathon Samsung Innovation Campus</AppText>
           <AppText style={styles.legalText}>Cifras de contexto: Kit del Jurado SIC 2026 (INE, jul–sep 2026)</AppText>
         </View>
       </View>

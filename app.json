@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "PrimerPega",
-    "slug": "primerpega",
+    "name": "PegaPyme",
+    "slug": "pegapyme",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -28,7 +28,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "PrimerPega · Talento joven × PYMEs",
+      "name": "PegaPyme · Talento joven × PYMEs",
       "themeColor": "#0F4C3A",
       "backgroundColor": "#F6F2E9"
     },

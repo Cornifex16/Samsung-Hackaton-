@@ -311,7 +311,7 @@ export function TalentResults({ onEdit, onNavigateCompany }: TalentResultsProps)
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PrimerPega y el envío se confirma allí.
+              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PegaPyme y el envío se confirma allí.
             </AppText>
             <Button label="Probar lado PYME" icon="arrow-right" variant="dark" size="sm" onPress={onNavigateCompany} style={{ alignSelf: 'flex-start' }} />
           </Card>

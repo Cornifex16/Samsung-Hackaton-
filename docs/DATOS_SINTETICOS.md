@@ -1,4 +1,4 @@
-# Datos sintéticos de PrimerPega
+# Datos sintéticos de PegaPyme
 
 Documento de trazabilidad sobre los datos ficticios usados en el prototipo del **Hackathon Samsung Innovation Campus 2026**.
 
@@ -10,7 +10,7 @@ Todos los perfiles de talento, PYMES, cargos, descripciones de necesidades, logr
 - Cualquier parecido con nombres o situaciones reales es coincidencia.
 - No contienen RUT, direcciones, fechas de nacimiento ni otros datos personales reales.
 - Los nombres de PYMES y personas son inventados para ilustrar los flujos.
-- Los WhatsApp y correos de contacto son valores de ejemplo claramente ficticios: usan los prefijos `+56 9 5555 01xx` (talento) y `+56 9 5555 02xx` (PYMES), y el dominio `demo.primerpega.cl`. No existen ni deben usarse como datos reales.
+- Los WhatsApp y correos de contacto son valores de ejemplo claramente ficticios: usan los prefijos `+56 9 5555 01xx` (talento) y `+56 9 5555 02xx` (PYMES), y el dominio `demo.pegapyme.cl`. No existen ni deben usarse como datos reales.
 
 ## 2. Archivos que contienen los datos
 
@@ -54,7 +54,7 @@ La mayoría de perfiles incluyen habilidades, intereses, prioridades y ejemplos 
 | Constructora Bahía | Construcción | Valparaíso | Asistente de control de proyectos |
 | Mercado Local | Retail y alimentos | Concepción | Soporte técnico y digitalización de inventario |
 
-Cada PYME declara descripción de la necesidad, habilidades requeridas, experiencia realmente necesaria (sin título obligatorio), condiciones (modalidad, jornada, renta flexible, vacantes), sellos/beneficios y un WhatsApp y correo ficticios de contacto. Por ejemplo, DataWise Consultores usa el WhatsApp ficticio `+56 9 5555 0201` y el correo `contacto@datawise.demo.primerpega.cl`.
+Cada PYME declara descripción de la necesidad, habilidades requeridas, experiencia realmente necesaria (sin título obligatorio), condiciones (modalidad, jornada, renta flexible, vacantes), sellos/beneficios y un WhatsApp y correo ficticios de contacto. Por ejemplo, DataWise Consultores usa el WhatsApp ficticio `+56 9 5555 0201` y el correo `contacto@datawise.demo.pegapyme.cl`.
 
 ## 5. Atajos de demo
 
@@ -77,7 +77,7 @@ Estas cifras son contenido informativo estático; la aplicación no consume ni p
 
 ## 7. Datos creados por el usuario en la demo
 
-Cuando una persona usa los formularios, los datos que ingresa (incluido el WhatsApp o correo de contacto directo y los mensajes registrados) se guardan solo en su dispositivo con `AsyncStorage` bajo la clave `primerpega:state:v1`. No se envían a ningún servidor. Al confirmar un contacto, la app abre WhatsApp (`wa.me`) o el correo (`mailto:`) con el mensaje listo para que la persona lo envíe desde su aplicación externa; no se envía nada automáticamente. El botón **Borrar mis datos locales** del pie de página elimina el perfil de talento, la ficha de PYME y los contactos directos registrados.
+Cuando una persona usa los formularios, los datos que ingresa (incluido el WhatsApp o correo de contacto directo y los mensajes registrados) se guardan solo en su dispositivo con `AsyncStorage` bajo la clave `pegapyme:state:v1`. No se envían a ningún servidor. Al confirmar un contacto, la app abre WhatsApp (`wa.me`) o el correo (`mailto:`) con el mensaje listo para que la persona lo envíe desde su aplicación externa; no se envía nada automáticamente. El botón **Borrar mis datos locales** del pie de página elimina el perfil de talento, la ficha de PYME y los contactos directos registrados.
 
 En la demo se recomienda usar solo datos ficticios también en los formularios, ya que el prototipo está diseñado para mostrar el flujo sin manejar información personal real.
 

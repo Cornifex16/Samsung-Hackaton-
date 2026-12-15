@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SYNTHETIC_COMPANIES, SYNTHETIC_TALENTS } from '../data/synthetic';
 import type { CompanyProfile, Connection, ContactPayload, TalentProfile } from '../types';
 
-const STORAGE_KEY = 'primerpega:state:v1';
+const STORAGE_KEY = 'pegapyme:state:v1';
 
 interface PersistentState {
   talentProfile: TalentProfile | null;

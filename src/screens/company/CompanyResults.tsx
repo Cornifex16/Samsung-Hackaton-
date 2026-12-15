@@ -200,7 +200,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
                 <Pill label={`${incomingContacts.length}`} tone="coral" icon="message-circle" />
               </View>
               <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.inkSoft }}>
-                Se preparó un contacto desde el lado del talento en este dispositivo. PrimerPega no puede confirmar si el mensaje se envió o recibió.
+                Se preparó un contacto desde el lado del talento en este dispositivo. PegaPyme no puede confirmar si el mensaje se envió o recibió.
               </AppText>
               <View style={{ gap: 9 }}>
                 {incomingContacts.map((connection) => {
@@ -365,7 +365,7 @@ export function CompanyResults({ onEdit, onNavigateTalent }: CompanyResultsProps
               </AppText>
             </View>
             <AppText style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: '#3F5216' }}>
-              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PrimerPega y el envío se confirma allí.
+              Puedes preparar el contacto por WhatsApp o correo. La conversación ocurre fuera de PegaPyme y el envío se confirma allí.
             </AppText>
             <Button label="Probar lado talento" icon="arrow-right" variant="dark" size="sm" onPress={onNavigateTalent} style={{ alignSelf: 'flex-start' }} />
           </Card>

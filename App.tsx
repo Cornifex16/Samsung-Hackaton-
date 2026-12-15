@@ -46,9 +46,9 @@ const WEB_CSS = `
 
 function injectWebStyles() {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-  if (document.getElementById('primerpega-web-styles')) return;
+  if (document.getElementById('pegapyme-web-styles')) return;
   const style = document.createElement('style');
-  style.id = 'primerpega-web-styles';
+  style.id = 'pegapyme-web-styles';
   style.textContent = WEB_CSS;
   document.head.appendChild(style);
 }

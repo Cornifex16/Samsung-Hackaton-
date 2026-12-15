@@ -177,7 +177,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </AppText>
 
             <AppText style={{ fontFamily: fonts.body, fontSize: isMobile ? 15.5 : 17, lineHeight: isMobile ? 25 : 28, color: colors.inkSoft, maxWidth: 560 }}>
-              Puedes empezar desde cero. PrimerPega muestra oportunidades abiertas a principiantes y explica la afinidad actual con cada PYME, sin convertirla en una medida de potencial.
+              Puedes empezar desde cero. PegaPyme muestra oportunidades abiertas a principiantes y explica la afinidad actual con cada PYME, sin convertirla en una medida de potencial.
             </AppText>
 
             <View style={{ flexDirection: isMobile ? 'column' : 'row', gap: 10, alignItems: isMobile ? 'stretch' : 'center', marginTop: 2 }}>

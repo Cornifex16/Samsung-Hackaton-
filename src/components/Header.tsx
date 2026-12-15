@@ -29,7 +29,7 @@ export function Header({ view, onNavigate }: HeaderProps) {
         <Pressable
           onPress={() => onNavigate('home')}
           accessibilityRole="button"
-          accessibilityLabel="PrimerPega, ir al inicio"
+          accessibilityLabel="PegaPyme, ir al inicio"
           style={({ pressed }) => [styles.brand, webCursor, pressed && { opacity: 0.8 }]}
         >
           <LogoMark size={isMobile ? 34 : 38} />

@@ -231,7 +231,7 @@ export function ContactModal({
 
                 <Notice tone="info" title="Cómo funciona en este prototipo" icon="external-link">
                   <AppText variant="small" color={colors.inkSoft}>
-                    Al continuar se abrirá {channel === 'WhatsApp' ? 'WhatsApp' : 'tu correo'} con el mensaje listo. Debes enviarlo allí. PrimerPega guarda solo el intento de contacto en este dispositivo y no puede confirmar su envío o recepción.
+                    Al continuar se abrirá {channel === 'WhatsApp' ? 'WhatsApp' : 'tu correo'} con el mensaje listo. Debes enviarlo allí. PegaPyme guarda solo el intento de contacto en este dispositivo y no puede confirmar su envío o recepción.
                   </AppText>
                 </Notice>
               </>

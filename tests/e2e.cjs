@@ -22,7 +22,7 @@ let server;
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(`http://localhost:${server.address().port}`, { waitUntil: 'networkidle' });
-  assert.match(await page.title(), /PrimerPega/);
+  assert.match(await page.title(), /PegaPyme/);
   await page.getByRole('button', { name: /Buscar mi primera pega/ }).click();
   await page.getByLabel('Nombre o seudónimo').fill('Alex Prueba');
   await page.getByLabel('Correo de contacto').fill('alex@example.com');

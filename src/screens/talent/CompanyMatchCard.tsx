@@ -228,7 +228,7 @@ export function CompanyMatchCard({
           {talent.skills.length > 0 || talent.achievements.length > 0 ? (
             <TextLink label="Conocer la certificación de ChileValora (sitio externo)" icon="external-link" onPress={() => void openExternalLink('https://www.chilevalora.cl/centro-de-ayuda')} />
           ) : null}
-          <AppText variant="small" color={colors.muted}>Los recursos son opcionales. Consulta requisitos, cupos y disponibilidad en el sitio oficial. PrimerPega no está afiliado a estas instituciones ni otorga certificaciones.</AppText>
+          <AppText variant="small" color={colors.muted}>Los recursos son opcionales. Consulta requisitos, cupos y disponibilidad en el sitio oficial. PegaPyme no está afiliado a estas instituciones ni otorga certificaciones.</AppText>
           {simulationChoices.length > 0 ? (
             <View style={{ gap: 8 }}>
               <AppText variant="tiny">SIMULA UNA HABILIDAD FUTURA</AppText>
